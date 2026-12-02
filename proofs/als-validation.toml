@@ -1143,3 +1143,43 @@ reviewed = "2026-11-24"
 by = "O6lvl4 (via the Claude session, 2026-11-24, author review against the owner's ruling on decision-site row verify.gate-build-incomplete-accepted: INCOMPLETE refused by default, --allow-incomplete-verification passes it with a warning recorded in the build output; the implementation and tests/verify_incomplete_refused_test.rs land on almide after this pin)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-R10"
+hash = "sha256:b01025b6fe21"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0020 §4 and ADR-0040: spec/wasm_cross/kv_store.almd printed the same 31 lines on native, the embedded wasm host and the reference evaluator against the implementation branch adr0020-kv-serve, and spec/stdlib/kv_test.almd passed its 14 blocks on both legs of almide test; the implementation lands on almide after this pin)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R11"
+hash = "sha256:b6393a0ea163"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D1: spec/wasm_cross/kv_limits.almd printed the same 32 lines on native, the embedded wasm host and the reference evaluator against the implementation branch adr0020-kv-serve, the four err texts and the expiry included)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R12"
+hash = "sha256:7f234199c042"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D2: the three e123-* cases and e033-store-handle-built-outside-kv matched code, message and hint, and each fixed.almd checked, against the implementation branch adr0020-kv-serve; the two-package statement is evidenced on the implementation side by a test with a path dependency, cited here once that test is on develop)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R13"
+hash = "sha256:49021705ba24"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D3: the three e124-* cases matched code, message and hint, each fixed.almd checked, and spec/wasm_cross/kv_store.almd — reads printed before overwrites, and a handler reading and writing on two arms — checked, against the implementation branch adr0020-kv-serve)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R14"
+hash = "sha256:6bef45aece74"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D5: spec/wasm_cross/kv_secrets.almd printed the same 13 lines on native, the embedded wasm host and the reference evaluator, and e033-secret-store-through-plain-get matched, against the implementation branch adr0020-kv-serve)"
+independent = "no"
+verdict = "accurate"
