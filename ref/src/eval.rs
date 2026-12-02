@@ -152,6 +152,8 @@ pub struct Interp {
     pub stdout: Vec<u8>,
     /// env.set overlay (read before the host env; never written back to the host)
     pub env_overlay: Vec<(String, String)>,
+    /// The run's `kv` stores (ALS-R10): they live as long as the run.
+    pub kv: crate::stdlib_kv::KvStores,
     /// fixed-seed splitmix64 for the entropy floor (value nondeterminism is
     /// sanctioned; the ALS asserts only range properties)
     rand_state: u64,
@@ -186,7 +188,7 @@ const STD_MODULES: &[&str] = &[
     "process", "testing", "path", "args", "net", "zlib", "base64", "hex", "html", "fan", "compute",
     "duration", "i8", "i16", "i32", "u8", "u16", "u32", "u64", "i64", "bool", "char", "tuple",
     "time", "url", "log", "hash", "base", "testing", "uuid", "csv", "toml", "yaml", "bigint",
-    "secret", "float64", "deque", "ffi",
+    "secret", "float64", "deque", "ffi", "kv",
 ];
 
 /// stdlib mutators that update their first argument IN PLACE and return Unit
@@ -359,6 +361,7 @@ impl Interp {
             globals: Env::new(None),
             stdout: Vec::new(),
             env_overlay: Vec::new(),
+            kv: crate::stdlib_kv::KvStores::default(),
             rand_state: 0x243F6A8885A308D3,
             uuid_v7_last: i64::MIN,
             stderr: String::new(),
