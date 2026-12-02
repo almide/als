@@ -57,6 +57,12 @@ if cmd == "test":
     key = argv[1] + ("/wasm" if ["--target", "wasm"] == argv[2:4] else "/rust")
     beh = S["suites"].get(key, {"exit": 0, "stdout": "All 1 test file(s) passed"})
     sys.stdout.write(beh.get("stdout", "")); sys.exit(beh.get("exit", 0))
+if cmd == "run":
+    # the embedded lane: compile and execute in one step, on the lane `--target` names
+    src = os.path.basename(argv[1]); target = "wasm" if "--target" in argv else "rust"
+    beh = S["programs"].get(src, {}).get(target, {"exit": 0, "stdout": "", "stderr": ""})
+    sys.stdout.write(beh.get("stdout", "")); sys.stderr.write(beh.get("stderr", ""))
+    sys.exit(beh.get("exit", 0))
 sys.exit(2)
 '''
 
@@ -87,7 +93,7 @@ sys.exit(beh.get("exit", 0))
 
 def make_root(td):
     root = os.path.join(td, "judge")
-    for d in ["spec/wasm_cross", "spec/wasm_cross_pkg", "spec/programs", "spec/wasm_fail",
+    for d in ["spec/wasm_cross", "spec/wasm_cross_pkg", "spec/programs", "spec/embedded_cross", "spec/wasm_fail",
               "spec/lang", "spec/stdlib", "spec/integration", "tests/diagnostics"]:
         os.makedirs(os.path.join(root, d), exist_ok=True)
     subprocess.run(["git", "init", "-q", root], check=True)
@@ -275,6 +281,29 @@ def _(root, s): ref_fixture(root, s, "r_track", dict(OK, stdout="y\n"), dict(OK,
 def _(root, s): ref_fixture(root, s, "r_stale", OK, OK, REF_OK, header="// @ref-allow: was disagreeing\n")
 
 
+# ── the ref leg over the embedded lane: executed with `almide run`, never
+#    built, and compared with the reference on (exit, stdout) ────────────────
+
+def embedded_fixture(root, s, name, native, wasm, ref):
+    write(root, f"spec/embedded_cross/{name}.almd", "fn main() -> Unit = println(\"x\")\n")
+    # A build of this program is a wall on both targets: only `almide run`
+    # can have produced the legs the runner compares.
+    s["programs"][f"{name}.almd"] = {"rust": dict(native, build_fail=True), "wasm": dict(wasm, build_fail=True)}
+    s["refs"][f"{name}.almd"] = ref
+
+@case("ref: an embedded-lane program is run, not built, and both lanes equal to the reference is green", "ref", 0, {"ref": {"total": 1, "passed": 1, "failed": 0, "skipped": 0}})
+def _(root, s): embedded_fixture(root, s, "e_ok", OK, OK, REF_OK)
+
+@case("ref: on the embedded lane the run's stderr is not an observable", "ref", 0, {"ref": {"passed": 1, "failed": 0}})
+def _(root, s): embedded_fixture(root, s, "e_err", dict(OK, stderr="warning: built\n"), OK, REF_OK)
+
+@case("ref: on the embedded lane a host differing from the reference is red", "ref", 1, {"ref": {"failed": 1, "passed": 0}})
+def _(root, s): embedded_fixture(root, s, "e_host", OK, dict(OK, stdout="y\n"), REF_OK)
+
+@case("ref: on the embedded lane an exit code differing from the reference is red", "ref", 1, {"ref": {"failed": 1, "passed": 0}})
+def _(root, s): embedded_fixture(root, s, "e_exit", dict(OK, exit=3), dict(OK, exit=3), REF_OK)
+
+
 def main():
     failures = []
     for name, legs, build, expect_exit, expect in CASES:
@@ -287,7 +316,7 @@ def main():
         if problems:
             failures.append(name)
     n = len(CASES)
-    expected_n = 30
+    expected_n = 34
     if n != expected_n:
         failures.append(f"scenario count {n} != declared {expected_n} — a dropped scenario is a silent hole")
         print(f"  FAIL scenario count {n} != {expected_n}")

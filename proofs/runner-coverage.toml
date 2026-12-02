@@ -6,7 +6,7 @@
 # The floor is EXACT: below it is a regression, above it the floor must be
 # ratcheted up (--write records the measured value).
 #
-# line_floor = "86.4"
-# executable_lines = "316"
-# module_level_lines_excluded = "34"
-# uncovered = "123-126 158-159 179 212 247 261 318-321 323-324 328-332 348 453-462 482-483 485-486 488-489 491 493-494 520-521"
+# line_floor = "86.6"
+# executable_lines = "322"
+# module_level_lines_excluded = "35"
+# uncovered = "133-136 168-169 189 232 267 281 338-341 343-344 348-352 368 478-487 507-508 510-511 513-514 516 518-519 545-546"

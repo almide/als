@@ -44,6 +44,15 @@ verdict here and a verdict in the compiler's own CI mean the same thing):
             adjudication, e.g. docs/ref/PARSER-NOTES.md F1) without passing
             it, and goes STALE the moment the legs match the reference again.
             Needs --ref (default: ref/target/release/als-ref).
+            The leg also judges spec/embedded_cross/*.almd — the programs that
+            use what no stock artifact carries (a kv store, a socket), so they
+            are EXECUTED through `almide run` and `almide run --target wasm`
+            (the embedded host), never built. `almide run` compiles first, so
+            its stderr carries the build's diagnostics beside the program's:
+            on this lane the observables are (exit code, stdout), as in the
+            implementation's own net (tests/embedded_cross_test.rs). The
+            reference abstains on most of that corpus (sockets, subprocesses,
+            http) and is the third vote on the rest.
 
 Exit status: 0 = every leg PASS (no failure, no stale allow); 1 = a failure;
 2 = usage / environment error. `--limit N` runs the first N items of each
@@ -93,6 +102,7 @@ RUN_TIMEOUT = 300  # seconds per single compile+run; a hang is a failure, not a 
 CROSS_DIR = "spec/wasm_cross"
 PKG_DIR = "spec/wasm_cross_pkg"
 PROGRAMS_DIR = "spec/programs"
+EMBEDDED_DIR = "spec/embedded_cross"
 FAIL_DIR = "spec/wasm_fail"
 DIAG_DIR = "tests/diagnostics"
 SUITE_DIRS = ["spec/lang", "spec/stdlib", "spec/integration"]
@@ -199,6 +209,16 @@ def build_and_run(args, src, target, cwd=None):
         if target == "wasm":
             return run(["wasmtime", "--dir=/", "-S", "inherit-env=y", out], cwd=cwd)
         return run([out], cwd=cwd)
+
+
+def run_embedded(args, src, target):
+    """EXECUTE through `almide run`: the lane of spec/embedded_cross, whose
+    programs use what no stock artifact carries, so there is nothing to build
+    and hand to wasmtime. `--target wasm` is the embedded host. The run
+    compiles first and its stderr holds the build's diagnostics with the
+    program's, so stderr is left out: the observables are (exit, stdout)."""
+    code, out, _ = run([args.almide, "run", src] + (["--target", "wasm"] if target == "wasm" else []))
+    return (code, out, "")
 
 
 def cross_item(args, root, rel, cwd=None, allow_key="xt-allow"):
@@ -355,10 +375,14 @@ def ref_item(args, root, rel):
     if "abstain" in doc:
         a = doc["abstain"]
         return ("abstain", rel, f"{a.get('class', '?')}: {str(a.get('reason', ''))[:160]}")
-    ref3 = (doc.get("exit"), str(doc.get("stdout", "")).strip(), str(doc.get("stderr", "")).strip())
+    # The embedded lane is executed, not built, and compared on (exit, stdout).
+    embedded = rel.startswith(EMBEDDED_DIR + "/")
+    ref3 = (doc.get("exit"), str(doc.get("stdout", "")).strip(),
+            "" if embedded else str(doc.get("stderr", "")).strip())
     allow = header_directive(path, "ref-allow")
-    native = build_and_run(args, path, "rust")
-    wasm = build_and_run(args, path, "wasm")
+    execute = run_embedded if embedded else build_and_run
+    native = execute(args, path, "rust")
+    wasm = execute(args, path, "wasm")
     mismatches = [tag for tag, leg3 in (("native", native), ("wasm", wasm)) if leg3 != ref3]
     if not mismatches and allow is None:
         return ("passed", rel, "")
@@ -375,6 +399,7 @@ def leg_ref(args, root):
     leg = Leg("ref")
     items = [f"{CROSS_DIR}/{f}" for f in sorted(os.listdir(os.path.join(root, CROSS_DIR))) if f.endswith(".almd")]
     items += [f"{PROGRAMS_DIR}/{f}" for f in sorted(os.listdir(os.path.join(root, PROGRAMS_DIR))) if f.endswith(".almd")]
+    items += [f"{EMBEDDED_DIR}/{f}" for f in sorted(os.listdir(os.path.join(root, EMBEDDED_DIR))) if f.endswith(".almd")]
     items = items[: args.limit] if args.limit else items
     results = pmap(lambda rel: ref_item(args, root, rel), items, args.jobs)
     classes = {}

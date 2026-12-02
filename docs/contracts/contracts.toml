@@ -6118,7 +6118,7 @@ statement = "ALS-R10 (almide/almide#2699, ADR-0020 §4): `kv.store(name)` names 
 since     = "0.71.0"
 status    = "active"
 evidence  = [
-  { path = "spec/wasm_cross/kv_store.almd", class = "fixture" },
+  { path = "spec/embedded_cross/kv_store.almd", class = "fixture" },
   { path = "spec/stdlib/kv_test.almd", class = "fixture" },
 ]
 
@@ -6130,7 +6130,7 @@ statement = "ALS-R11 (ADR-0040 D1): a handle carries a `KvLimits` — `max_keys`
 since     = "0.71.0"
 status    = "active"
 evidence  = [
-  { path = "spec/wasm_cross/kv_limits.almd", class = "fixture" },
+  { path = "spec/embedded_cross/kv_limits.almd", class = "fixture" },
   { path = "spec/stdlib/kv_test.almd", class = "fixture" },
 ]
 
@@ -6159,7 +6159,7 @@ evidence  = [
   { path = "tests/diagnostics/e124-read-then-set/broken.almd", class = "fixture" },
   { path = "tests/diagnostics/e124-read-then-delete/broken.almd", class = "fixture" },
   { path = "tests/diagnostics/e124-read-in-condition-then-set/broken.almd", class = "fixture" },
-  { path = "spec/wasm_cross/kv_store.almd", class = "fixture" },
+  { path = "spec/embedded_cross/kv_store.almd", class = "fixture" },
 ]
 
 [[contract]]
@@ -6170,7 +6170,7 @@ statement = "ALS-R14 (ADR-0040 D5): `kv.secrets(name)` and `kv.secrets_with_limi
 since     = "0.71.0"
 status    = "active"
 evidence  = [
-  { path = "spec/wasm_cross/kv_secrets.almd", class = "fixture" },
+  { path = "spec/embedded_cross/kv_secrets.almd", class = "fixture" },
   { path = "spec/stdlib/kv_test.almd", class = "fixture" },
   { path = "tests/diagnostics/e033-secret-store-through-plain-get/broken.almd", class = "fixture" },
 ]
@@ -6184,4 +6184,15 @@ since     = "0.71.0"
 status    = "active"
 evidence  = [
   { path = "spec/stdlib/kv_test.almd", class = "fixture" },
+]
+
+[[contract]]
+id        = "C-473"
+spec      = "ALS-R10"
+title     = "A stock wasm build refuses a program that reads or writes a kv store (E081)"
+statement = "ALS-R10 (ADR-0020 §4.4): a program that reaches a kv read or write — `kv.get`, `kv.set`, `kv.delete`, `kv.take`, `kv.update`, `kv.incr` or one of the five `_secret` forms — is refused by `almide check --target wasm` and by `almide build --target wasm` with E081 naming the function (`` `kv.incr` is not available on --target wasm ``) and giving ADR-0020 §4.4 as the reason: no stock host keeps a store that passes the store's conformance (a concurrent first write, a compare-and-swap retry, values kept across requests), and an artifact whose counter starts again at every request or loses an update is what the refusal is for. Nothing is built. The same program runs natively and under `almide run --target wasm`, where C-467 holds."
+since     = "0.71.0"
+status    = "active"
+evidence  = [
+  { path = "tests/diagnostics/e081-kv-stock-wasm/broken.almd", class = "fixture" },
 ]
