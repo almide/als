@@ -701,9 +701,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R5"
-hash = "sha256:cedcc0a1638c"
-reviewed = "2026-11-25"
-by = "O6lvl4 (via the Claude session, 2026-11-25, owner ruling 2026-11-25: the nosniff paragraph now says the X-Content-Type-Options field is the server's, a handler's own field dropped as Connection is, read against C-407's amended statement and the implementation's rt-core test the_response_always_carries_nosniff; the rest of the section unchanged)"
+hash = "sha256:2e72d84869e0"
+reviewed = "2026-12-02"
+by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0020 §5.5 to §5.7 in almide/almide: the serve paragraph now says the embedded lane runs the handler for one request at a time and native for up to max_in_flight at once with an app instance per worker (C-367 reworded, C-474), the forced stop flushes one process-wide stdout buffer on every platform (the Windows exception is gone with the per-thread buffer), and http.serve_with_limits with ServeLimits and its host field is stated (C-475); requirements-first — the implementation lands on almide after this pin, and spec/serve_cross/http_serve_concurrent.almd checks against the implementation branch adr0020-kv-serve; the rest of the section unchanged)"
 independent = "no"
 verdict = "accurate"
 
