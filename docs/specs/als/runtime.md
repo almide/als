@@ -678,8 +678,22 @@ effect fn main() -> Unit = {
 `test` ブロックは、どの置き場も空の状態で始まる。あるブロックの書き込みは
 ほかのブロックから見えない。
 
-テスト: `spec/wasm_cross/kv_store.almd`, `spec/stdlib/kv_test.almd`。
-Contracts: C-467, C-472。
+`almide build --target wasm` が作る stock の成果物では、置き場を読み書きする
+関数（上の 6 つと ALS-R14 の 5 つ）を使えない。その呼び出しに届くプログラムは
+`almide check --target wasm` と `almide build --target wasm` が **E081** で
+断る。メッセージは関数の名前を挙げ（`kv.incr` なら
+`` `kv.incr` is not available on --target wasm ``）、理由として
+ADR-0020 §4.4 を示す。成果物は作らない。
+
+要求をまたいで値を保ち、同時の書き込みを不可分に扱う置き場を持つ stock の
+ホストがまだ無い。要求のたびに 0 へ戻るカウンタや、更新を失う成果物を黙って
+作らないための拒否である。同じプログラムは native と
+`almide run --target wasm` で動く。
+
+テスト: `spec/embedded_cross/kv_store.almd`, `spec/stdlib/kv_test.almd`,
+`tests/diagnostics/e081-kv-stock-wasm/broken.almd`,
+`tests/diagnostics/e081-kv-stock-wasm/fixed.almd`。
+Contracts: C-467, C-472, C-473。
 
 ## ALS-R11 置き場の上限と期限
 
@@ -733,7 +747,7 @@ let sessions = kv.store_with_limits("sessions", { ...kv.limits(), ttl_ms: 180000
 書き直すと期限は書き直した時点から数え直す。`ttl_ms` が 0 以下の handle を
 通して書いた値に期限は無い。
 
-テスト: `spec/wasm_cross/kv_limits.almd`。
+テスト: `spec/embedded_cross/kv_limits.almd`。
 Contracts: C-468。
 
 ## ALS-R12 置き場の名前と持ち主
@@ -825,7 +839,7 @@ effect fn main() -> Unit = {
 `tests/diagnostics/e124-read-then-delete/fixed.almd`,
 `tests/diagnostics/e124-read-in-condition-then-set/broken.almd`,
 `tests/diagnostics/e124-read-in-condition-then-set/fixed.almd`,
-`spec/wasm_cross/kv_store.almd`。
+`spec/embedded_cross/kv_store.almd`。
 Contracts: C-470。
 
 ## ALS-R14 秘密の値の置き場
@@ -851,7 +865,7 @@ Contracts: C-470。
 - `kv.secrets("tokens")` と `kv.store("tokens")` は別の置き場である。片方への
   書き込みはもう片方から見えない。
 
-テスト: `spec/wasm_cross/kv_secrets.almd`,
+テスト: `spec/embedded_cross/kv_secrets.almd`,
 `tests/diagnostics/e033-secret-store-through-plain-get/broken.almd`,
 `tests/diagnostics/e033-secret-store-through-plain-get/fixed.almd`。
 Contracts: C-471。
