@@ -1154,17 +1154,17 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R11"
-hash = "sha256:92f4b4493881"
-reviewed = "2026-12-02"
-by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D1: spec/embedded_cross/kv_limits.almd printed the same 32 lines on native, the embedded wasm host and the reference evaluator against the implementation branch adr0020-kv-serve, the four err texts and the expiry included)"
+hash = "sha256:236db9b21582"
+reviewed = "2026-12-03"
+by = "O6lvl4 (via the Claude session, 2026-12-03, author review against ADR-0040 D1: spec/embedded_cross/kv_limits.almd printed the same 32 lines on native, the embedded wasm host and the reference evaluator against the implementation branch adr0020-kv-serve, the four err texts and the expiry included; the bound on absent keys held by updates, added this day, is measured on the store itself by the implementation's crates/almide-rt-core/tests/kv_core.rs (four held, a fifth refused, the four dropped past their hold and their late commit refused), with no fixture here: a held key that never comes back needs a handler that aborts, which no fixture of this corpus serves)"
 independent = "no"
 verdict = "accurate"
 
 [[section]]
 id = "ALS-R12"
-hash = "sha256:7f234199c042"
-reviewed = "2026-12-02"
-by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D2: the three e123-* cases and e033-store-handle-built-outside-kv matched code, message and hint, and each fixed.almd checked, against the implementation branch adr0020-kv-serve; the two-package statement is evidenced on the implementation side by a test with a path dependency, cited here once that test is on develop)"
+hash = "sha256:3a4840e05893"
+reviewed = "2026-12-03"
+by = "O6lvl4 (via the Claude session, 2026-12-03, author review against ADR-0040 D2: the three e123-* cases, e033-store-handle-built-outside-kv and e033-store-handle-field-assigned-outside-kv matched code, message and hint, and each fixed.almd checked, against the implementation branch adr0020-kv-serve; the assignment case was added after a handle with its field assigned read a secret store as a plain one on native and on the embedded host, and is refused since; the two-package statement is evidenced on the implementation side by a test with a path dependency, cited here once that test is on develop)"
 independent = "no"
 verdict = "accurate"
 
