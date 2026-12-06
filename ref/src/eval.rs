@@ -1361,13 +1361,61 @@ impl Interp {
     }
 
     fn eval_args(&mut self, env: &Rc<Env>, args: &[Arg]) -> Result<Args, Flow> {
+        self.eval_args_held(env, args, &|_| false)
+    }
+
+    fn eval_args_of(
+        &mut self,
+        env: &Rc<Env>,
+        args: &[Arg],
+        f: &FnDecl,
+        first: usize,
+    ) -> Result<Args, Flow> {
+        self.eval_args_held(env, args, &|i| {
+            f.sig.params.get(first + i).is_some_and(|p| !p.mutable)
+        })
+    }
+
+    fn writes_in_place(&self, env: &Rc<Env>, a: &Arg) -> bool {
+        let (Arg::Pos(e) | Arg::Named(_, e)) = a else {
+            return false;
+        };
+        expr_any(e, &|x| match x {
+            Expr::Block(_) | Expr::For { .. } | Expr::While { .. } => true,
+            Expr::Call { callee, .. } => match &**callee {
+                Expr::Ident(n) => !PRELUDE.contains(&n.as_str()),
+                Expr::Member { obj, name } => match &**obj {
+                    Expr::Ident(m) if self.is_module_ref(env, m) => {
+                        IN_PLACE.contains(&format!("{m}.{name}").as_str())
+                    }
+                    Expr::Ident(v) => match env.lookup(v).as_ref().and_then(Self::module_of) {
+                        Some(m) => IN_PLACE.contains(&format!("{m}.{name}").as_str()),
+                        None => true,
+                    },
+                    _ => true,
+                },
+                _ => true,
+            },
+            _ => false,
+        })
+    }
+
+    fn eval_args_held(
+        &mut self,
+        env: &Rc<Env>,
+        args: &[Arg],
+        held: &dyn Fn(usize) -> bool,
+    ) -> Result<Args, Flow> {
         let mut pos = Vec::new();
         let mut named = Vec::new();
-        for a in args {
+        for (i, a) in args.iter().enumerate() {
             match a {
                 Arg::Pos(e) => {
                     let v = self.eval(env, e)?;
-                    pos.push(self.force(v)?)
+                    let v = self.force(v)?;
+                    let later_writes = held(pos.len())
+                        && args[i + 1..].iter().any(|l| self.writes_in_place(env, l));
+                    pos.push(if later_writes { snapshot_bytes(v) } else { v })
                 }
                 Arg::Named(n, e) => {
                     let v = self.eval(env, e)?;
@@ -1576,7 +1624,7 @@ impl Interp {
                     };
                 }
                 if let Some(f) = self.fns.get(name).cloned() {
-                    let (pos, named) = self.eval_args(env, args)?;
+                    let (pos, named) = self.eval_args_of(env, args, &f, 0)?;
                     if f.sig.params.iter().any(|p| p.mutable) {
                         // C-132/C-226: a `mut` parameter's final value writes
                         // back through the caller's place at EVERY call
@@ -1644,7 +1692,7 @@ impl Interp {
                 } = &**obj
                 {
                     if let Some(f) = self.methods.get(&(t.clone(), name.clone())).cloned() {
-                        let (pos, named) = self.eval_args(env, args)?;
+                        let (pos, named) = self.eval_args_of(env, args, &f, 0)?;
                         if f.sig.params.iter().any(|p| p.mutable) {
                             // `T.m(x)` with `mut self` (or a later `mut`
                             // parameter) writes back through the argument's
@@ -1699,7 +1747,7 @@ impl Interp {
                 }
                 if let Some(t) = Self::value_type_name(&recv) {
                     if let Some(f) = self.methods.get(&(t.clone(), name.clone())).cloned() {
-                        let (mut pos, named) = self.eval_args(env, args)?;
+                        let (mut pos, named) = self.eval_args_of(env, args, &f, 1)?;
                         pos.insert(0, recv);
                         if f.sig.params.iter().any(|p| p.mutable) {
                             // C-226 at the method-call position: a `mut self`
@@ -1772,7 +1820,7 @@ impl Interp {
                     // parameter written back through the receiver's place
                     None => match self.fns.get(name.as_str()).cloned() {
                         Some(f) => {
-                            let (mut pos, named) = self.eval_args(env, args)?;
+                            let (mut pos, named) = self.eval_args_of(env, args, &f, 1)?;
                             pos.insert(0, recv);
                             if f.sig.params.iter().any(|p| p.mutable) {
                                 let mut finals = Vec::new();
@@ -3492,6 +3540,8 @@ impl Interp {
                     env.define(name, v);
                 }
                 Stmt::Assign { place, expr, .. } => {
+                    let mut at = Vec::new();
+                    self.place_indices(env, place, &mut at)?;
                     let v = self.eval(env, expr)?;
                     // C-064: an effect call assigned WITHOUT `!` auto-unwraps
                     // when the target is not itself Result-typed (proxied at
@@ -3515,7 +3565,7 @@ impl Interp {
                     } else {
                         v
                     };
-                    self.assign_place(env, place, v)?;
+                    self.assign_place_at(env, place, v, &mut at)?;
                 }
                 Stmt::Guard { cond, els, .. } => match self.eval(env, cond)? {
                     Value::Bool(true) => {}
@@ -3617,7 +3667,38 @@ impl Interp {
         false
     }
 
+    fn place_indices(
+        &mut self,
+        env: &Rc<Env>,
+        place: &Expr,
+        at: &mut Vec<Value>,
+    ) -> Result<(), Flow> {
+        match place {
+            Expr::Index { obj, idx } => {
+                self.place_indices(env, obj, at)?;
+                at.push(self.eval(env, idx)?);
+                Ok(())
+            }
+            Expr::Member { obj, .. } | Expr::TupleIndex { obj, .. } => {
+                self.place_indices(env, obj, at)
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn assign_place(&mut self, env: &Rc<Env>, place: &Expr, v: Value) -> Result<(), Flow> {
+        let mut at = Vec::new();
+        self.place_indices(env, place, &mut at)?;
+        self.assign_place_at(env, place, v, &mut at)
+    }
+
+    fn assign_place_at(
+        &mut self,
+        env: &Rc<Env>,
+        place: &Expr,
+        v: Value,
+        at: &mut Vec<Value>,
+    ) -> Result<(), Flow> {
         match place {
             Expr::TypeName { module: None, name } if env.lookup(name).is_some() => {
                 let v = match env.lookup(name) {
@@ -3638,9 +3719,11 @@ impl Interp {
                     Err(Flow::Fatal(format!("assignment to unbound `{name}`")))
                 }
             }
-            Expr::Index { obj, idx } => {
+            Expr::Index { obj, .. } => {
+                let Some(i) = at.pop() else {
+                    return Err(Flow::Fatal("a place index was not evaluated".into()));
+                };
                 let cur = self.eval(env, obj)?;
-                let i = self.eval(env, idx)?;
                 let updated = match (cur, i) {
                     (Value::List(xs), Value::Int(i)) => {
                         if i < 0 || i as usize >= xs.len() {
@@ -3695,7 +3778,7 @@ impl Interp {
                         )
                     }
                 };
-                self.assign_place(env, obj, updated)
+                self.assign_place_at(env, obj, updated, at)
             }
             Expr::Member { obj, name } => {
                 let cur = self.eval(env, obj)?;
@@ -3720,7 +3803,7 @@ impl Interp {
                         )
                     }
                 };
-                self.assign_place(env, obj, updated)
+                self.assign_place_at(env, obj, updated, at)
             }
             // a tuple element as a place (a `mut` argument's write-back into
             // `t.0`, `p.1.xs`): the tuple with that element replaced is
@@ -3739,7 +3822,7 @@ impl Interp {
                         )
                     }
                 };
-                self.assign_place(env, obj, updated)
+                self.assign_place_at(env, obj, updated, at)
             }
             other => Err(Flow::Fatal(format!("invalid assignment target: {other:?}"))),
         }
