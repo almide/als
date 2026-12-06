@@ -509,9 +509,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-ST4"
-hash = "sha256:a97aea177f76"
-reviewed = "2026-08-27"
-by = "O6lvl4 (via the Claude session; four-agent adversarial review 2026-08-27 — prose cross-checked against contract statements, named fixtures and 100+ live probes on almide 0.59.1; 36 sections amended to measurement before stamping)"
+hash = "sha256:8a13fa48f0ac"
+reviewed = "2026-12-06"
+by = "O6lvl4 (via the Claude session, 2026-12-06, author review of the evaluation-order paragraph added for almide#5018: spec/wasm_cross/assign_operand_writes_own_target.almd printed the same 40 lines on native, wasm and the interpreter against the implementation branch fix-mut-write-loss, and the paragraph was read against those lines; the rest of the section is as the 2026-08-27 review left it)"
 independent = "no"
 verdict = "accurate"
 

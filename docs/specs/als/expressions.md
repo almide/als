@@ -446,7 +446,15 @@ pin。
 両ターゲット同一)。値意味論 — 代入は共有を通じて漏れない(COW)。**範囲外
 インデックス書きは実行時中断**(統一メッセージ + exit 1、C-067 の裁定)。
 
+**評価順の規範**: オペランドを先に評価する — 添字(キー)、値の順 — そのあとで
+場所へ書く。オペランドの評価が同じ対象へ行った書き込み(`mut` 実引数、
+ブロック内の代入、呼び出し先やクロージャによる代入)は保たれ、文はその
+あとの対象へ書く。入れ子の場所(`o.h.n = v`、`o.xs[i] = v`、`o.m[k] = v`)
+でも同じ(fixture: `a.n = put(a.buf, 0, 772)` → `2 [4, 3, 0, 0]`、
+両ターゲット同一)。
+
 テスト: `spec/wasm_cross/place_assign_ascription.almd`(契約 C-253)、
+評価順は `spec/wasm_cross/assign_operand_writes_own_target.almd`(C-253)、
 範囲外は `spec/wasm_cross/index_bounds_write_heap.almd`(C-067)。
 
 ## ALS-E22 型注釈式(`ExprKind::TypeAscription`)
