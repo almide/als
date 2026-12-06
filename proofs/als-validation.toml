@@ -511,7 +511,7 @@ verdict = "accurate"
 id = "ALS-ST4"
 hash = "sha256:8a13fa48f0ac"
 reviewed = "2026-12-06"
-by = "O6lvl4 (via the Claude session, 2026-12-06, author review of the evaluation-order paragraph added for almide#5018: spec/wasm_cross/assign_operand_writes_own_target.almd printed the same 40 lines on native, wasm and the interpreter against the implementation branch fix-mut-write-loss, and the paragraph was read against those lines; the rest of the section is as the 2026-08-27 review left it)"
+by = "O6lvl4 (via the Claude session, 2026-12-06, author review of the evaluation-order paragraph added for almide#5018: spec/wasm_cross/assign_operand_writes_own_target.almd printed the same 42 lines on native, wasm, the interpreter and the reference evaluator against the implementation branch fix-mut-write-loss, and the paragraph was read against those lines; the rest of the section is as the 2026-08-27 review left it)"
 independent = "no"
 verdict = "accurate"
 
