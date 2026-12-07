@@ -1183,3 +1183,59 @@ reviewed = "2026-12-02"
 by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0040 D5: spec/embedded_cross/kv_secrets.almd printed the same 13 lines on native, the embedded wasm host and the reference evaluator, and e033-secret-store-through-plain-get matched, against the implementation branch adr0020-kv-serve)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-R15"
+hash = "sha256:2aa890ae9fb1"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D1, D3, D5, D6 and D11: the eleven tests of tests/package_grants_test.rs that C-476 cites passed, six of them asserting the refusal on check, check --json, run on both targets and build, four on check and build, and one running a program that needs no grant, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R16"
+hash = "sha256:a49e8d23c631"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D13: the three tests of tests/package_grants_test.rs that C-477 cites passed on the native and the wasm test lanes, and a run of a _test.almd file was refused as a program, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R17"
+hash = "sha256:d7c7a3cc2130"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D4 and D17: the manifest was byte-identical after every judging command, the written lines held no parent and no `*`, a second run printed Nothing to grant, and a dependency's stated places were proposed with their source named, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R18"
+hash = "sha256:946baff0a27c"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D2 and D9: the tests of tests/package_grants_test.rs that C-479 and C-480 cite passed on native and the embedded wasm host, the refusal texts of a literal place and of a name, a host and a path computed at run time matched, and no connection reached a host outside the list, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R19"
+hash = "sha256:4e0b088bc5d8"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D15: every spelling of an excepted address and every way to an excepted file listed in the tests C-481 cites was refused on native and the embedded wasm host, the excepted files kept their bytes, and a proxy under a host exception received nothing, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R20"
+hash = "sha256:2a5de97d53cb"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D16: the four refusals of the table matched for the application's table and for a dependency's, and the listed store ran on both targets, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R21"
+hash = "sha256:736e4da232cd"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D10: the built module ran under wasmtime 50.0.1 handed the whole file system, the six paths inside the lists were answered and the sixteen outside refused with the texts stated, and the two builds the section says are refused wrote no module, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
