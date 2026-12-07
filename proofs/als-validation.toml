@@ -1186,9 +1186,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R15"
-hash = "sha256:2aa890ae9fb1"
+hash = "sha256:eec1005d2e9a"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D1, D3, D5, D6 and D11: the eleven tests of tests/package_grants_test.rs that C-476 cites passed, six of them asserting the refusal on check, check --json, run on both targets and build, four on check and build, and one running a program that needs no grant, against the implementation branch permission-grants-first-build at 8dd7889903)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D1, D3, D5, D6, D11 and D12 after the section was amended for a project that writes no table and for the refusal ending with the table as it should read: the eleven tests of tests/package_grants_test.rs that C-476 cites passed, six of them asserting the refusal on check, check --json, run on both targets and build, four on check and build, and one running a program that needs no grant, against the implementation branch permission-grants-first-build at 944acb02fd)"
 independent = "no"
 verdict = "accurate"
 
@@ -1202,9 +1202,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R17"
-hash = "sha256:d7c7a3cc2130"
+hash = "sha256:84412e85e3bd"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D4 and D17: the manifest was byte-identical after every judging command, the written lines held no parent and no `*`, a second run printed Nothing to grant, and a dependency's stated places were proposed with their source named, against the implementation branch permission-grants-first-build at 8dd7889903)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D4, D14 and D17 after the section was amended for the command removing what is granted and not reached: the manifest was byte-identical after every judging command, the written lines held no parent and no `*`, a parent one of whose leaves was not reached was replaced by the leaf that was, a second run printed Nothing to grant, and a dependency's stated places were proposed with their source named, against the implementation branch permission-grants-first-build at 944acb02fd)"
 independent = "no"
 verdict = "accurate"
 
@@ -1237,5 +1237,21 @@ id = "ALS-R21"
 hash = "sha256:736e4da232cd"
 reviewed = "2026-12-07"
 by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D10: the built module ran under wasmtime 50.0.1 handed the whole file system, the six paths inside the lists were answered and the sixteen outside refused with the texts stated, and the two builds the section says are refused wrote no module, against the implementation branch permission-grants-first-build at 8dd7889903)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R22"
+hash = "sha256:1e5f535cebc8"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D12: the test of tests/package_grants_test.rs that C-484 cites passed, asserting the refusal of a program that prints on check, check --json, run on both targets and build, the table the refusal ends with, the program running on both targets after the command wrote the table, a program that reaches nothing checking with no table, and a single file with no manifest running, against the implementation branch permission-grants-first-build at 944acb02fd)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R23"
+hash = "sha256:770f1826f8d1"
+reviewed = "2026-12-07"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D14: the three tests of tests/package_grants_test.rs that C-485 cites passed, asserting each refusal text of the section for the program's table on check, check --json, run on both targets and build, for a dependency that came to reach less and for a table naming no package, and for the test table on check of a test file and on almide test, with the command removing and moving the lines and the judging commands passing afterwards, against the implementation branch permission-grants-first-build at 944acb02fd)"
 independent = "no"
 verdict = "accurate"
