@@ -11,7 +11,7 @@
 > (spec-coverage + evidence-class >= fixture for every active contract), so this
 > page cannot legitimately contain an empty Fixtures cell.
 
-152 normative sections; 1287 distinct executable fixtures.
+154 normative sections; 1287 distinct executable fixtures.
 
 | Section | Contracts | Fixtures (how CI runs each) |
 |---------|-----------|------------------------------|
@@ -124,6 +124,8 @@
 | ALS-R19 | C-481 | `tests/package_grants_test.rs` (cargo gate) |
 | ALS-R20 | C-482 | `tests/package_grants_test.rs` (cargo gate) |
 | ALS-R21 | C-483 | `tests/package_grants_test.rs` (cargo gate) |
+| ALS-R22 | C-484 | `tests/package_grants_test.rs` (cargo gate) |
+| ALS-R23 | C-485 | `tests/package_grants_test.rs` (cargo gate) |
 | ALS-S1 | C-016, C-065 | `spec/wasm_cross/string_bidi_controls_literal.almd` (byte-compare)<br>`spec/wasm_cross/string_codepoint.almd` (byte-compare)<br>`spec/wasm_cross/string_ops.almd` (byte-compare)<br>`spec/wasm_cross/string_codepoint_index.almd` (byte-compare)<br>`spec/wasm_cross/string_lines.almd` (byte-compare)<br>`spec/wasm_cross/string_position_large_offset.almd` (byte-compare) |
 | ALS-S2 | C-017 | `spec/wasm_cross/string_empty_pattern.almd` (byte-compare)<br>`spec/wasm_cross/string_position_large_offset.almd` (byte-compare) |
 | ALS-S3 | C-018, C-019 | `spec/wasm_cross/string_predicates.almd` (byte-compare)<br>`spec/wasm_cross/string_ops_drain.almd` (byte-compare)<br>`spec/wasm_cross/string_rle.almd` (byte-compare) |
