@@ -28,10 +28,10 @@ Evidence classes (weakest → strongest): `doc-only` < `by-construction` <
 
 Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contract-provenance.toml)
 (`scripts/check-contract-provenance.py`: the instant the id entered this ledger against the instant
-the `since` release was tagged). Of 475 contracts: **requirements-first 170** (two-repo regime, since 2026-08-20),
+the `since` release was tagged). Of 483 contracts: **requirements-first 178** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-475 contracts
+483 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -510,4 +510,12 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-473 | A stock wasm build refuses a program that reads or writes a kv store (E081) | 0.71.0 | active | fixture | 0 |
 | C-474 | Native http.serve runs handlers for requests in flight at once, one app instance per worker, and one print call's bytes are never split | 0.71.0 | active | fixture | 0 |
 | C-475 | http.serve_with_limits serves under a ServeLimits: a body over max_body_bytes is 413 without the handler, a late answer is 503, and host is the address bound | 0.71.0 | active | fixture | 0 |
+| C-476 | A dependency with no grant reaches nothing: each package the program reaches is judged against its own [permissions.of.<package>] table, and the program's allow is not handed down | 0.71.0 | active | fixture | 0 |
+| C-477 | What only the tests reach is granted in [permissions.test], which a test run adds to the program's lists and run and build never read | 0.71.0 | active | fixture | 0 |
+| C-478 | almide grant writes the lines a refusal proposes — leaves and the places the source spells, never a parent or `*` — and check, build and run never change the manifest | 0.71.0 | active | fixture | 0 |
+| C-479 | A granted kind that has a place is refused without its place list, and a place written at the call is judged by the build against the list of the package that writes it and the program's | 0.71.0 | active | fixture | 0 |
+| C-480 | A place computed when the program runs is judged where it is used, alike on native and the embedded wasm host: an env name, a host and port, a path, each refused as the call's own failure | 0.71.0 | active | fixture | 0 |
+| C-481 | [permissions.except] outranks every list: an excepted name, address or path is refused by every way that ends there | 0.71.0 | active | fixture | 0 |
+| C-482 | kv lists exactly the stores a package names: a store it names and the list lacks is refused, and so are a listed name it does not name and `*` | 0.71.0 | active | fixture | 0 |
+| C-483 | A wasm module built for another host carries the place lists and judges every place itself, on a runtime handed the whole file system | 0.71.0 | active | fixture | 0 |
 
