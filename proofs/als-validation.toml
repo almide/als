@@ -1202,17 +1202,17 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R17"
-hash = "sha256:84412e85e3bd"
+hash = "sha256:a9a0c1931aaa"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D4, D14 and D17 after the section was amended for the command removing what is granted and not reached: the manifest was byte-identical after every judging command, the written lines held no parent and no `*`, a parent one of whose leaves was not reached was replaced by the leaf that was, a second run printed Nothing to grant, and a dependency's stated places were proposed with their source named, against the implementation branch permission-grants-first-build at 944acb02fd)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D4, D14 and D17 after the section was amended for a program file and a test file that reach the same kind: the tests of tests/package_grants_test.rs that C-478 cites passed, and tests/permission_table_attack_test.rs::the_command_writes_no_line_for_tests_that_the_programs_table_serves passed, the dry run proposing no line for the tests, the command writing the kind under [permissions] alone, a second run printing Nothing to grant, and check, run and test passing afterwards, against the implementation branch permission-grants-first-build at 2c08d779c8)"
 independent = "no"
 verdict = "accurate"
 
 [[section]]
 id = "ALS-R18"
-hash = "sha256:946baff0a27c"
+hash = "sha256:55d8076b1788"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D2 and D9: the tests of tests/package_grants_test.rs that C-479 and C-480 cite passed on native and the embedded wasm host, the refusal texts of a literal place and of a name, a host and a path computed at run time matched, and no connection reached a host outside the list, against the implementation branch permission-grants-first-build at 8dd7889903)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D2 and D9 after the section was amended for a directory removed from a place listed for writing only and for the place judge's read being charged to no table: the tests of tests/package_grants_test.rs that C-479 and C-480 cite passed on native and the embedded wasm host, and tests/permission_table_attack_test.rs::a_place_listed_for_writing_only_removes_a_directory_and_answers_no_read passed on both, the directory removed and fs.exists, fs.is_dir and fs.read_text of the same place answering nothing, against the implementation branch permission-grants-first-build at 2c08d779c8)"
 independent = "no"
 verdict = "accurate"
 
@@ -1234,9 +1234,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R21"
-hash = "sha256:736e4da232cd"
+hash = "sha256:fb1171c03526"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D10: the built module ran under wasmtime 50.0.1 handed the whole file system, the six paths inside the lists were answered and the sixteen outside refused with the texts stated, and the two builds the section says are refused wrote no module, against the implementation branch permission-grants-first-build at 8dd7889903)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D10 after the section was amended for a project that only writes: the built module ran under wasmtime 50.0.1 handed the whole file system, the six paths inside the lists were answered and the sixteen outside refused with the texts stated, the two builds the section says are refused wrote no module, the module of a project granted FS.write alone was built, and tests/permission_table_attack_test.rs::a_program_that_only_writes_is_built_for_every_target_and_reads_nothing passed, a read in the program and in a dependency refused on every route, against the implementation branch permission-grants-first-build at 2c08d779c8)"
 independent = "no"
 verdict = "accurate"
 
@@ -1250,8 +1250,8 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R23"
-hash = "sha256:770f1826f8d1"
+hash = "sha256:df15f7b51e9b"
 reviewed = "2026-12-07"
-by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D14: the three tests of tests/package_grants_test.rs that C-485 cites passed, asserting each refusal text of the section for the program's table on check, check --json, run on both targets and build, for a dependency that came to reach less and for a table naming no package, and for the test table on check of a test file and on almide test, with the command removing and moving the lines and the judging commands passing afterwards, against the implementation branch permission-grants-first-build at 944acb02fd)"
+by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D14 after the section was amended for what the toolchain's own code reaches: the three tests of tests/package_grants_test.rs that C-485 cites passed, asserting each refusal text of the section for the program's table on check, check --json, run on both targets and build, for a dependency that came to reach less and for a table naming no package, and for the test table on check of a test file and on almide test, with the command removing and moving the lines and the judging commands passing afterwards; and the two tests of tests/permission_table_attack_test.rs that C-485 cites passed, tests that reach nothing passing with no table on every lane, a test that prints refused, one test table serving every lane, and a program granted FS.write alone running on both targets while a read in it is refused, against the implementation branch permission-grants-first-build at 2c08d779c8)"
 independent = "no"
 verdict = "accurate"
