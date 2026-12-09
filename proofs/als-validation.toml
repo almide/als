@@ -1290,9 +1290,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R24"
-hash = "sha256:5fe5c88787a7"
+hash = "sha256:68429f80f450"
 reviewed = "2026-12-10"
-by = "O6lvl4 (author review, 2026-12-10: spec/stdlib/process_native_test.almd's 8 tests passed on the native leg, covering the path current_exe answers, bytes through stdin both ways, the output limit and cut, a child that writes before it reads, the deadline, the negative max, the detached child's appended log and pid, and every refusal; the wasm legs refuse the three at check time, against the implementation branch process-additions)"
+by = "O6lvl4 (author review, 2026-12-10, after the owner ruling of 2026-12-10 that spawn_detached detaches fully: spec/stdlib/process_native_test.almd's 9 tests passed on the native leg, covering the path current_exe answers, bytes through stdin both ways, the output limit and cut, a child that writes before it reads, the deadline, the negative max, the detached child that is not this program's and has no terminal, its appended log and pid, and every refusal; the wasm legs refuse the three at check time, against the implementation branch process-spawn-detached)"
 independent = "no"
 verdict = "accurate"
 
