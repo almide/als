@@ -40,6 +40,7 @@ mod stdlib_regex;
 mod stdlib_sized;
 mod stdlib_testing;
 mod stdlib_toml;
+mod stdlib_wasm;
 mod stdlib_zlib;
 mod value;
 
