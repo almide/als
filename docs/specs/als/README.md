@@ -174,7 +174,7 @@
 | [ALS-S5](./strings.md#als-s5-split-の区切り規範) | split の区切り規範 | C-050 |
 | [ALS-S6](./strings.md#als-s6-規模不変性) | 規模不変性 | C-074 |
 
-## text-and-numbers.md — 31 section(s)
+## text-and-numbers.md — 32 section(s)
 
 | ID | Section | Contracts |
 |----|---------|-----------|
@@ -209,5 +209,6 @@
 | [ALS-T29](./text-and-numbers.md#als-t29-float32-の表示) | Float32 の表示 | C-372 |
 | [ALS-T30](./text-and-numbers.md#als-t30-testingassert_aborts-—-子で走る-abort-表明) | testing.assert_aborts — 子で走る abort 表明 | C-384 |
 | [ALS-T31](./text-and-numbers.md#als-t31-hmac-と定数時間比較) | HMAC と定数時間比較 | C-422, C-423 |
+| [ALS-T32](./text-and-numbers.md#als-t32-ip-アドレスの範囲) | IP アドレスの範囲 | C-489 |
 
-157 sections across 11 chapters.
+158 sections across 11 chapters.
