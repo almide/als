@@ -3602,6 +3602,6 @@ class = "requirements-first"
 [[contract]]
 id = "C-487"
 since = "0.72.0"
-entry = "2026-12-09T16:05:12+09:00"
-entry_commit = "9d0923e7"
+entry = "2026-12-09T16:13:58+09:00"
+entry_commit = "bfd7f069"
 class = "requirements-first"
