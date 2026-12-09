@@ -1279,3 +1279,11 @@ reviewed = "2026-12-09"
 by = "O6lvl4 (author review against JSON Schema draft 2020-12, 2026-12-09: spec/wasm_cross/jsonschema_tool_arguments.almd printed the same five lines on the native and wasm legs and from this repository's reference evaluator; over the JSON-Schema-Test-Suite cases (1,021 from the draft2019-09 suite and the draft 2020-12 cases) the native leg gave the verdict the jsonschema crate 0.56 gives, and for every case the reference evaluator answered jsonschema.check and every SchemaError of jsonschema.errors exactly as the native leg (1,536 lines); spec/stdlib/jsonschema_test.almd's tests passed on both legs, against the implementation branch stdlib-jsonschema at eef8ba6a8)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-T32"
+hash = "sha256:6d15aa04f802"
+reviewed = "2026-12-10"
+by = "O6lvl4 (author review against RFC 4632 prefix notation and RFC 4291 §2.5.5.2 IPv4-mapped addresses, 2026-12-10: spec/stdlib/net_range_test.almd's 6 tests passed on the native and wasm legs, covering zero-bit and full-width ranges, IPv4 and IPv6 mixed, the IPv4-mapped cases both ways and every refusal, against the implementation branch net-ranges)"
+independent = "no"
+verdict = "accurate"

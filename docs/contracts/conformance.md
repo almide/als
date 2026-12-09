@@ -11,7 +11,7 @@
 > (spec-coverage + evidence-class >= fixture for every active contract), so this
 > page cannot legitimately contain an empty Fixtures cell.
 
-157 normative sections; 1294 distinct executable fixtures.
+158 normative sections; 1295 distinct executable fixtures.
 
 | Section | Contracts | Fixtures (how CI runs each) |
 |---------|-----------|------------------------------|
@@ -172,3 +172,4 @@
 | ALS-T29 | C-372 | `spec/wasm_cross/float32_display_shortest.almd` (byte-compare)<br>`spec/wasm_cross/sized_display_matrix.almd` (byte-compare) |
 | ALS-T30 | C-384 | `spec/stdlib/coverage_assert_aborts_test.almd` (both-target test)<br>`spec/stdlib/testing_polarity_test.almd` (both-target test)<br>`spec/lang/assert_aborts_continues_test.almd` (both-target test) |
 | ALS-T31 | C-422, C-423 | `spec/wasm_cross/hash_hmac_rfc4231.almd` (byte-compare)<br>`spec/wasm_cross/bytes_is_equal_constant_time.almd` (byte-compare) |
+| ALS-T32 | C-489 | `spec/stdlib/net_range_test.almd` (both-target test) |
