@@ -1255,3 +1255,11 @@ reviewed = "2026-12-07"
 by = "O6lvl4 (via the Claude session, 2026-12-07, author review against ADR-0041 D14 after the section was amended for what the toolchain's own code reaches: the three tests of tests/package_grants_test.rs that C-485 cites passed, asserting each refusal text of the section for the program's table on check, check --json, run on both targets and build, for a dependency that came to reach less and for a table naming no package, and for the test table on check of a test file and on almide test, with the command removing and moving the lines and the judging commands passing afterwards; and the two tests of tests/permission_table_attack_test.rs that C-485 cites passed, tests that reach nothing passing with no table on every lane, a test that prints refused, one test table serving every lane, and a program granted FS.write alone running on both targets while a read in it is refused, against the implementation branch permission-grants-first-build at 2c08d779c8)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-D8"
+hash = "sha256:9519c4ddabf4"
+reviewed = "2026-12-09"
+by = "O6lvl4 (author review against TOML 1.0.0, 2026-12-09: spec/wasm_cross/toml_parse_document.almd printed the same eight lines on the native and wasm legs and from this repository's reference evaluator; the toml-test 1.0.0 suite (208 valid, 501 invalid) gave the expected Value or a refusal for every case on the native and wasm legs, and the reference evaluator answered the 700 UTF-8 cases exactly as the native leg; spec/stdlib/toml_test.almd's 17 tests passed on both legs, against the implementation branch stdlib-toml at 3527cde2b)"
+independent = "no"
+verdict = "accurate"
