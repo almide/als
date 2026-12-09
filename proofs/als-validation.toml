@@ -1271,3 +1271,11 @@ reviewed = "2026-12-09"
 by = "O6lvl4 (author review against the WebAssembly core and component binary formats, 2026-12-09: spec/wasm_cross/wasm_surface_binaries.almd printed the same seven lines on the native and wasm legs and from this repository's reference evaluator; over 40 modules and components and 520 copies cut or damaged on the way, the native leg agreed with wasmparser 0.258 on what is read and on what is refused, and the reference evaluator answered all 560 exactly as the native leg; spec/stdlib/wasm_test.almd's tests passed on both legs, against the implementation branch stdlib-wasm at 442b64953)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-D10"
+hash = "sha256:ac4a2fc16540"
+reviewed = "2026-12-09"
+by = "O6lvl4 (author review against JSON Schema draft 2020-12, 2026-12-09: spec/wasm_cross/jsonschema_tool_arguments.almd printed the same five lines on the native and wasm legs and from this repository's reference evaluator; over the JSON-Schema-Test-Suite cases (1,021 from the draft2019-09 suite and the draft 2020-12 cases) the native leg gave the verdict the jsonschema crate 0.56 gives, and for every case the reference evaluator answered jsonschema.check and every SchemaError of jsonschema.errors exactly as the native leg (1,536 lines); spec/stdlib/jsonschema_test.almd's tests passed on both legs, against the implementation branch stdlib-jsonschema at eef8ba6a8)"
+independent = "no"
+verdict = "accurate"

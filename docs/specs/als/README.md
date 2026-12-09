@@ -36,7 +36,7 @@
 | [ALS-C10](./collections.md#als-c10-空コレクションの型要件（静的規範）) | 空コレクションの型要件（静的規範） | C-052, C-058, C-277 |
 | [ALS-C11](./collections.md#als-c11-コレクションのキー等価) | コレクションのキー等価 | C-466 |
 
-## data-formats.md — 9 section(s)
+## data-formats.md — 10 section(s)
 
 | ID | Section | Contracts |
 |----|---------|-----------|
@@ -49,6 +49,7 @@
 | [ALS-D7](./data-formats.md#als-d7-バイト列ブリッジ) | バイト列ブリッジ | C-062, C-090, C-376, C-446, C-451, C-452, C-453, C-454, C-461 |
 | [ALS-D8](./data-formats.md#als-d8-toml-文書の読み込み) | TOML 文書の読み込み | C-486 |
 | [ALS-D9](./data-formats.md#als-d9-webassembly-バイナリの表面の読み取り) | WebAssembly バイナリの表面の読み取り | C-487 |
+| [ALS-D10](./data-formats.md#als-d10-json-schema-による検査) | JSON Schema による検査 | C-488 |
 
 ## deterministic-time.md — 5 section(s)
 
@@ -209,4 +210,4 @@
 | [ALS-T30](./text-and-numbers.md#als-t30-testingassert_aborts-—-子で走る-abort-表明) | testing.assert_aborts — 子で走る abort 表明 | C-384 |
 | [ALS-T31](./text-and-numbers.md#als-t31-hmac-と定数時間比較) | HMAC と定数時間比較 | C-422, C-423 |
 
-156 sections across 11 chapters.
+157 sections across 11 chapters.

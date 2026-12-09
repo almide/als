@@ -191,6 +191,9 @@ const STD_MODULES: &[&str] = &[
     "secret", "float64", "deque", "ffi", "kv", "unix", "wasm",
 ];
 
+/// The module names longer than the list above holds on one line.
+const STD_MODULES_LONG: &[&str] = &["jsonschema"];
+
 /// stdlib mutators that update their first argument IN PLACE and return Unit
 /// (list.md: "Append an element in place. Requires var binding.")
 /// Bytes bind by VALUE on let/var (`let snap = arena` snapshots —
@@ -1564,7 +1567,9 @@ impl Interp {
     }
 
     fn is_module_ref(&self, env: &Rc<Env>, name: &str) -> bool {
-        STD_MODULES.contains(&name) && env.lookup(name).is_none() && !self.fns.contains_key(name)
+        (STD_MODULES.contains(&name) || STD_MODULES_LONG.contains(&name))
+            && env.lookup(name).is_none()
+            && !self.fns.contains_key(name)
     }
 
     /// ALS-M15: `e` is a direct call of a stdlib fn (`module.fn(..)`).
