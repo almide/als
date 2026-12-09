@@ -1287,3 +1287,12 @@ reviewed = "2026-12-10"
 by = "O6lvl4 (author review against RFC 4632 prefix notation and RFC 4291 §2.5.5.2 IPv4-mapped addresses, 2026-12-10: spec/stdlib/net_range_test.almd's 6 tests passed on the native and wasm legs, covering zero-bit and full-width ranges, IPv4 and IPv6 mixed, the IPv4-mapped cases both ways and every refusal, against the implementation branch net-ranges)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-R24"
+hash = "sha256:5fe5c88787a7"
+reviewed = "2026-12-10"
+by = "O6lvl4 (author review, 2026-12-10: spec/stdlib/process_native_test.almd's 8 tests passed on the native leg, covering the path current_exe answers, bytes through stdin both ways, the output limit and cut, a child that writes before it reads, the deadline, the negative max, the detached child's appended log and pid, and every refusal; the wasm legs refuse the three at check time, against the implementation branch process-additions)"
+independent = "no"
+verdict = "accurate"
+
