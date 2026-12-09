@@ -3591,3 +3591,10 @@ since = "0.71.0"
 entry = "2026-12-07T14:30:40+09:00"
 entry_commit = "74e55d7f"
 class = "requirements-first"
+
+[[contract]]
+id = "C-486"
+since = "0.72.0"
+entry = "2026-12-09T15:20:13+09:00"
+entry_commit = "c833eb07"
+class = "requirements-first"

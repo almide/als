@@ -52,6 +52,9 @@ pub fn call_toml(_it: &mut Interp, name: &str, args: Vec<Value>) -> Option<Resul
 
 type Place = Vec<(Vec<u8>, i64)>;
 
+/// the tables a dotted key or a header makes on the way: (where, key, kind)
+type Made = Vec<(Place, Vec<u8>, u8)>;
+
 struct Entry {
     depth: usize,
     parent: Vec<u8>,
@@ -283,7 +286,14 @@ impl<'a> R<'a> {
 
     /// from `start` through `keys`, the tables to make on the way; Err names
     /// what is wrong
-    fn descend(&self, doc: &Doc, start: &[(Vec<u8>, i64)], keys: &[Vec<u8>], dotted_key: bool, at: usize) -> Result<(Place, Vec<(Place, Vec<u8>, u8)>), String> {
+    fn descend(
+        &self,
+        doc: &Doc,
+        start: &[(Vec<u8>, i64)],
+        keys: &[Vec<u8>],
+        dotted_key: bool,
+        at: usize,
+    ) -> Result<(Place, Made), String> {
         let mut place: Place = start.to_vec();
         let mut made = Vec::new();
         let mut walked: Vec<Vec<u8>> = Vec::new();
@@ -297,17 +307,42 @@ impl<'a> R<'a> {
                 made.push((place.clone(), k.clone(), if dotted_key { 2 } else { 1 }));
                 place = child;
             } else if kind == 5 && dotted_key {
-                return Err(self.err(at, &format!("`{}` is an array of tables; dotted keys cannot add to it", dotted(&walked))));
+                return Err(self.err(
+                    at,
+                    &format!(
+                        "`{}` is an array of tables; dotted keys cannot add to it",
+                        dotted(&walked)
+                    ),
+                ));
             } else if kind == 5 {
                 let count = doc.counts.get(&name).copied().unwrap_or(0);
                 child.push((Vec::new(), count - 1));
                 place = child;
             } else if kind == 4 {
-                return Err(self.err(at, &format!("`{}` is an inline table, complete as written", dotted(&walked))));
+                return Err(self.err(
+                    at,
+                    &format!(
+                        "`{}` is an inline table, complete as written",
+                        dotted(&walked)
+                    ),
+                ));
             } else if kind >= 6 {
-                return Err(self.err(at, &format!("`{}` is a {}, not a table", dotted(&walked), kind_name(kind))));
+                return Err(self.err(
+                    at,
+                    &format!(
+                        "`{}` is a {}, not a table",
+                        dotted(&walked),
+                        kind_name(kind)
+                    ),
+                ));
             } else if dotted_key && kind == 3 {
-                return Err(self.err(at, &format!("`{}` is defined by a header; dotted keys cannot add to it", dotted(&walked))));
+                return Err(self.err(
+                    at,
+                    &format!(
+                        "`{}` is defined by a header; dotted keys cannot add to it",
+                        dotted(&walked)
+                    ),
+                ));
             } else {
                 place = child;
             }
@@ -315,7 +350,7 @@ impl<'a> R<'a> {
         Ok((place, made))
     }
 
-    fn apply(doc: &mut Doc, made: Vec<(Place, Vec<u8>, u8)>) {
+    fn apply(doc: &mut Doc, made: Made) {
         for (at, k, kind) in made {
             let mut child = at.clone();
             child.push((k.clone(), -1));
@@ -360,7 +395,10 @@ impl<'a> R<'a> {
                 doc.kinds.insert(name_of(&place), 3);
                 Ok((place, next))
             } else {
-                Err(self.err(p, &format!("`{shown}` is a {}, not an array of tables", kind_name(kind))))
+                Err(self.err(
+                    p,
+                    &format!("`{shown}` is a {}, not an array of tables", kind_name(kind)),
+                ))
             }
         } else if kind == 0 {
             add(doc, &parent, last, 3, Dyn::Null);
@@ -370,18 +408,34 @@ impl<'a> R<'a> {
             doc.kinds.insert(name, 3);
             Ok((place, next))
         } else if kind == 5 {
-            Err(self.err(p, &format!("`{shown}` is an array of tables; [[{shown}]] adds to it")))
+            Err(self.err(
+                p,
+                &format!("`{shown}` is an array of tables; [[{shown}]] adds to it"),
+            ))
         } else if kind == 2 {
-            Err(self.err(p, &format!("`{shown}` is defined by dotted keys; a header cannot define it again")))
+            Err(self.err(
+                p,
+                &format!("`{shown}` is defined by dotted keys; a header cannot define it again"),
+            ))
         } else if kind == 3 {
             Err(self.err(p, &format!("the table `{shown}` is defined twice")))
         } else {
-            Err(self.err(p, &format!("`{shown}` is a {}, not a table", kind_name(kind))))
+            Err(self.err(
+                p,
+                &format!("`{shown}` is a {}, not a table", kind_name(kind)),
+            ))
         }
     }
 
     /// `keys = v` into the table at `here`
-    fn put(&self, doc: &mut Doc, here: &[(Vec<u8>, i64)], keys: &[Vec<u8>], v: Dyn, at: usize) -> Result<(), String> {
+    fn put(
+        &self,
+        doc: &mut Doc,
+        here: &[(Vec<u8>, i64)],
+        keys: &[Vec<u8>],
+        v: Dyn,
+        at: usize,
+    ) -> Result<(), String> {
         let count = keys.len();
         let (parent, made) = self.descend(doc, here, &keys[..count - 1], true, at)?;
         Self::apply(doc, made);
@@ -438,7 +492,10 @@ impl<'a> R<'a> {
 
     /// `word` at p, not followed by a character a bare key may hold
     fn word(&self, p: usize, word: &[u8]) -> bool {
-        word.iter().enumerate().all(|(i, &w)| self.at(p + i) == w as i32) && !bare(self.at(p + word.len()))
+        word.iter()
+            .enumerate()
+            .all(|(i, &w)| self.at(p + i) == w as i32)
+            && !bare(self.at(p + word.len()))
     }
 
     fn array(&self, p0: usize, depth: usize) -> Result<(Dyn, usize), String> {
@@ -580,7 +637,9 @@ impl<'a> R<'a> {
                 }
                 if run >= 3 {
                     if run > 5 {
-                        return Err(self.err(p, "too many quotes at the end of a multi-line string"));
+                        return Err(
+                            self.err(p, "too many quotes at the end of a multi-line string")
+                        );
                     }
                     for _ in 0..run - 3 {
                         out.push(q as u8);
@@ -608,7 +667,11 @@ impl<'a> R<'a> {
                     // a backslash that ends a line: the line ending and every
                     // space, tab and newline after it are left out
                     let mut r = s;
-                    while self.at(r) == 32 || self.at(r) == 9 || self.at(r) == 10 || (self.at(r) == 13 && self.at(r + 1) == 10) {
+                    while self.at(r) == 32
+                        || self.at(r) == 9
+                        || self.at(r) == 10
+                        || (self.at(r) == 13 && self.at(r + 1) == 10)
+                    {
                         r += 1;
                     }
                     p = r;
@@ -630,9 +693,9 @@ impl<'a> R<'a> {
         let mut p = p0;
         while p < self.n() {
             let c = self.at(p);
-            if bare(c) || c == 43 || c == 46 || c == 58 {
-                p += 1;
-            } else if c == 32 && p - p0 == 10 && self.date_at(p0) && digit(self.at(p + 1)) {
+            let joins_date_to_time =
+                c == 32 && p - p0 == 10 && self.date_at(p0) && digit(self.at(p + 1));
+            if bare(c) || c == 43 || c == 46 || c == 58 || joins_date_to_time {
                 p += 1;
             } else {
                 break;
@@ -657,7 +720,11 @@ impl<'a> R<'a> {
 
     /// `HH:MM` at p
     fn time_at(&self, p: usize) -> bool {
-        digit(self.at(p)) && digit(self.at(p + 1)) && self.at(p + 2) == 58 && digit(self.at(p + 3)) && digit(self.at(p + 4))
+        digit(self.at(p))
+            && digit(self.at(p + 1))
+            && self.at(p + 2) == 58
+            && digit(self.at(p + 3))
+            && digit(self.at(p + 4))
     }
 
     fn two(&self, p: usize) -> i32 {
@@ -682,7 +749,11 @@ impl<'a> R<'a> {
 
     /// `HH:MM:SS[.frac]` at p; the position after it
     fn time(&self, p: usize, end: usize) -> Result<usize, String> {
-        if !(self.time_at(p) && self.at(p + 5) == 58 && digit(self.at(p + 6)) && digit(self.at(p + 7))) {
+        if !(self.time_at(p)
+            && self.at(p + 5) == 58
+            && digit(self.at(p + 6))
+            && digit(self.at(p + 7)))
+        {
             return Err(self.err(p, "a time is HH:MM:SS"));
         }
         if self.two(p) > 23 || self.two(p + 3) > 59 || self.two(p + 6) > 60 {
@@ -764,7 +835,11 @@ impl<'a> R<'a> {
 
     /// the bytes of [from, to) without `_`
     fn plain(&self, from: usize, to: usize) -> Vec<u8> {
-        self.b[from..to].iter().copied().filter(|&c| c != 95).collect()
+        self.b[from..to]
+            .iter()
+            .copied()
+            .filter(|&c| c != 95)
+            .collect()
     }
 
     fn number(&self, p: usize, end: usize) -> Result<(Dyn, usize), String> {
@@ -774,7 +849,14 @@ impl<'a> R<'a> {
         let minus = c == 45;
         let rest = text(self.b, s, end);
         if rest == b"inf" {
-            return Ok((Dyn::F(if minus { f64::NEG_INFINITY } else { f64::INFINITY }), end));
+            return Ok((
+                Dyn::F(if minus {
+                    f64::NEG_INFINITY
+                } else {
+                    f64::INFINITY
+                }),
+                end,
+            ));
         }
         if rest == b"nan" {
             return Ok((Dyn::F(f64::NAN), end));
@@ -937,7 +1019,10 @@ fn build(doc: &Doc) -> Dyn {
     // holding its entries in the order they were read
     let mut tables: BTreeMap<(usize, Vec<u8>), Vec<usize>> = BTreeMap::new();
     for (i, e) in doc.entries.iter().enumerate() {
-        tables.entry((usize::MAX - e.depth, e.parent.clone())).or_default().push(i);
+        tables
+            .entry((usize::MAX - e.depth, e.parent.clone()))
+            .or_default()
+            .push(i);
     }
     let mut built: BTreeMap<Vec<u8>, Dyn> = BTreeMap::new();
     let empty = || Dyn::O(Rc::new(Vec::new()));
@@ -974,7 +1059,11 @@ fn parse(b: &[u8]) -> Result<Dyn, String> {
     let mut doc = Doc::default();
     let mut here: Place = Vec::new();
     let n = b.len();
-    let mut p = if n >= 3 && b[0] == 239 && b[1] == 187 && b[2] == 191 { 3 } else { 0 };
+    let mut p = if n >= 3 && b[0] == 239 && b[1] == 187 && b[2] == 191 {
+        3
+    } else {
+        0
+    };
     while p < n {
         p = r.ws(p);
         let c = r.at(p);
