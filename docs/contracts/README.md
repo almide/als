@@ -28,10 +28,10 @@ Evidence classes (weakest → strongest): `doc-only` < `by-construction` <
 
 Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contract-provenance.toml)
 (`scripts/check-contract-provenance.py`: the instant the id entered this ledger against the instant
-the `since` release was tagged). Of 486 contracts: **requirements-first 181** (two-repo regime, since 2026-08-20),
+the `since` release was tagged). Of 487 contracts: **requirements-first 182** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-486 contracts
+487 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -521,4 +521,5 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-484 | A project that has an almide.toml and writes no [permissions].allow is granted nothing, and a single file with no manifest is not judged | 0.71.0 | active | fixture | 0 |
 | C-485 | A table lists exactly the kinds that are reached: a kind that is granted and not reached is refused with the line to remove, for the program, for a dependency and for the tests | 0.71.0 | active | fixture | 0 |
 | C-486 | toml.parse reads a TOML 1.0.0 document into the same Value on every leg, and refuses what TOML 1.0.0 does not allow with the line and column | 0.72.0 | active | fixture | 1 |
+| C-487 | wasm.surface reads what a WebAssembly binary imports, exports and defines as memory, the same on every leg, and refuses a damaged binary at the byte where it is damaged | 0.72.0 | active | fixture | 1 |
 
