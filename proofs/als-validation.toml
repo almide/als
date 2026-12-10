@@ -1311,3 +1311,11 @@ reviewed = "2026-12-10"
 by = "an automated agent (O6lvl4 has not read this section yet), 2026-12-10, against the implementation on almide/almide's branch linux-module on arm64 Linux 7.0, in namespaces of its own: /proc mounted with nosuid, nodev and noexec as /proc/self/mounts shows them, a tmpfs with its own options and one readonly (a write answered EROFS), lo brought up, an IPv4 and an IPv6 address given, the IPv4 one twice, and the default route set twice (/proc/net/route shows one); spec/stdlib/linux_test.almd holds the errs. Not observed: the broadcast address, and a physical interface"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-R27"
+hash = "sha256:c98aaaad3fa7"
+reviewed = "2026-12-10"
+by = "O6lvl4 (via the Claude session, 2026-12-10, author review against the implementation's tests, not read by the owner: tests/wasmhost_bind_test.rs's 4 tests and tests/wasmhost_replace_test.rs passed on native and on the embedded host, with WASI 0.2 and 0.3 guests: TCP and UDP binds moved and probed at both addresses, the local address of the socket and of an accepted connection, port 0, every BindAt that is refused, a listen answered with BindAt among them, a value echoed in a header and in a body cut at every place in it, streamed and kept, a body that ends inside a value, content-length, and an encoded body refused; crates/almide-rt-core/tests/wasmhost_replace.rs holds the longest value, what was written not being read again, empty values and trailers; against the implementation branches wasmhost-moved-binds and wasmhost-replace)"
+independent = "no"
+verdict = "accurate"

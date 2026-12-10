@@ -115,7 +115,7 @@
 | [ALS-I4](./implementation.md#als-i4-コンパイルコストの予算) | コンパイルコストの予算 | C-440 |
 | [ALS-I5](./implementation.md#als-i5-不完全な証明書のビルドは既定で拒否される) | 不完全な証明書のビルドは既定で拒否される | C-462, C-463, C-464 |
 
-## runtime.md — 26 section(s)
+## runtime.md — 27 section(s)
 
 | ID | Section | Contracts |
 |----|---------|-----------|
@@ -145,6 +145,7 @@
 | [ALS-R24](./runtime.md#als-r24-ネイティブだけのプロセス操作) | ネイティブだけのプロセス操作 | C-490 |
 | [ALS-R25](./runtime.md#als-r25-linux-の最初のプロセス) | Linux の最初のプロセス | C-493 |
 | [ALS-R26](./runtime.md#als-r26-linux-のマウントとネットワークのインターフェース) | Linux のマウントとネットワークのインターフェース | C-494 |
+| [ALS-R27](./runtime.md#als-r27-wasmhost-のゲストの通信) | wasmhost のゲストの通信 | C-495, C-496 |
 
 ## semantics.md — 15 section(s)
 
@@ -214,4 +215,4 @@
 | [ALS-T31](./text-and-numbers.md#als-t31-hmac-と定数時間比較) | HMAC と定数時間比較 | C-422, C-423 |
 | [ALS-T32](./text-and-numbers.md#als-t32-ip-アドレスの範囲) | IP アドレスの範囲 | C-489 |
 
-161 sections across 11 chapters.
+162 sections across 11 chapters.
