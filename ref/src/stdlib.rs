@@ -24,7 +24,6 @@ pub fn implemented() -> Vec<&'static str> {
     v.extend(crate::stdlib_zlib::ZLIB_FNS);
     v.extend(crate::stdlib_toml::TOML_FNS);
     v.extend(crate::stdlib_wasm::WASM_FNS);
-    v.extend(crate::stdlib_jsonschema::JSONSCHEMA_FNS);
     v.extend(crate::stdlib_sized::SIZED_FNS);
     v.extend(crate::stdlib_regex::REGEX_FNS);
     v.extend(crate::stdlib_testing::TESTING_FNS);
@@ -2911,7 +2910,6 @@ pub fn call(it: &mut Interp, name: &str, args: Vec<Value>) -> Result<Value, Flow
             .or_else(|| crate::stdlib_zlib::call_zlib(it, other, args.clone()))
             .or_else(|| crate::stdlib_toml::call_toml(it, other, args.clone()))
             .or_else(|| crate::stdlib_wasm::call_wasm(it, other, args.clone()))
-            .or_else(|| crate::stdlib_jsonschema::call_jsonschema(it, other, args.clone()))
             .or_else(|| crate::stdlib_matrix::call_matrix(it, other, args))
         {
             Some(r) => r,

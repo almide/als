@@ -34,7 +34,6 @@ mod stdlib;
 mod stdlib_bigint;
 mod stdlib_ext;
 mod stdlib_ext2;
-mod stdlib_jsonschema;
 mod stdlib_kv;
 mod stdlib_matrix;
 mod stdlib_regex;
