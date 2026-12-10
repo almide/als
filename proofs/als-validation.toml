@@ -1266,9 +1266,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-D9"
-hash = "sha256:d7c39994aec3"
-reviewed = "2026-12-09"
-by = "O6lvl4 (author review against the WebAssembly core and component binary formats, 2026-12-09: spec/wasm_cross/wasm_surface_binaries.almd printed the same seven lines on the native and wasm legs and from this repository's reference evaluator; over 40 modules and components and 520 copies cut or damaged on the way, the native leg agreed with wasmparser 0.258 on what is read and on what is refused, and the reference evaluator answered all 560 exactly as the native leg; spec/stdlib/wasm_test.almd's tests passed on both legs, against the implementation branch stdlib-wasm at 442b64953)"
+hash = "sha256:b2afcdeebc38"
+reviewed = "2026-12-10"
+by = "an automated agent (O6lvl4 has not read this amendment yet), re-review for `customs` (almide/almide#5201): spec/wasm_cross/wasm_surface_binaries.almd printed the same ten lines on the native and wasm legs and from this repository's reference evaluator. The rest of the section is as O6lvl4 reviewed it on 2026-12-09 against the WebAssembly core and component binary formats and wasmparser 0.258"
 independent = "no"
 verdict = "accurate"
 

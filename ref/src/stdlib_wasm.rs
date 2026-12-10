@@ -3,7 +3,8 @@
 //! and component binary formats: `kind` is "module" (version 1) or
 //! "component" (version 13, layer 1); `imports` and `exports` are the names
 //! of the outermost layer (a core import as `module.name`); `memories` lists
-//! every memory defined at every depth. A section id below 128 that is not
+//! every memory defined at every depth; `customs` lists the outermost
+//! layer's custom sections in order, each its name and contents. A section id below 128 that is not
 //! known is passed over; anything malformed is the err
 //! `wasm: <what> at byte N`, never a partial surface. Nesting is walked with
 //! a stack of section ends, not by recursion.
@@ -51,6 +52,7 @@ struct Found {
     imports: Vec<String>,
     exports: Vec<String>,
     memories: Vec<Memory>,
+    customs: Vec<(String, Vec<u8>)>,
 }
 
 struct Surface {
@@ -93,6 +95,17 @@ impl Surface {
                 )
             })
             .collect();
+        let customs = self
+            .found
+            .customs
+            .iter()
+            .map(|(name, contents)| {
+                Value::Tuple(Rc::new(vec![
+                    Value::str(name),
+                    Value::Bytes(Rc::new(std::cell::RefCell::new(contents.clone()))),
+                ]))
+            })
+            .collect();
         record(
             "WasmSurface",
             vec![
@@ -107,6 +120,7 @@ impl Surface {
                 ("imports", strings(&self.found.imports)),
                 ("exports", strings(&self.found.exports)),
                 ("memories", Value::List(Rc::new(memories))),
+                ("customs", Value::List(Rc::new(customs))),
             ],
         )
     }
@@ -265,6 +279,15 @@ impl<'a> B<'a> {
             },
             s,
         ))
+    }
+
+    /// a custom section: its name, then its contents to the section's end
+    fn custom(&self, p: usize, end: usize) -> Result<Found, String> {
+        let (name, q) = self.name(p, end)?;
+        Ok(Found {
+            customs: vec![(name, self.b[q..end].to_vec())],
+            ..Found::default()
+        })
     }
 
     fn count(&self, p: usize, end: usize) -> Result<(i64, usize), String> {
@@ -477,7 +500,9 @@ fn surface(bytes: &[u8]) -> Result<Surface, String> {
             p = body + 8;
             continue;
         }
-        let found = if !component && id == 5 {
+        let found = if outer && id == 0 {
+            r.custom(body, next)?
+        } else if !component && id == 5 {
             r.memories(body, next)?
         } else if outer && !component && id == 2 {
             r.core_imports(body, next)?
@@ -498,6 +523,7 @@ fn surface(bytes: &[u8]) -> Result<Surface, String> {
         all.imports.extend(found.imports);
         all.exports.extend(found.exports);
         all.memories.extend(found.memories);
+        all.customs.extend(found.customs);
         p = next;
     }
     Ok(Surface {
