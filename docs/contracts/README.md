@@ -31,7 +31,7 @@ Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contra
 the `since` release was tagged). Of 492 contracts: **requirements-first 187** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-492 contracts
+494 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -527,4 +527,6 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-490 | process.current_exe exists on the native target only, process.output_bytes and process.spawn_detached on native and the embedded host, and the other wasm legs refuse them at check time | 0.72.0 | active | fixture | 0 |
 | C-491 | fs.append_text_synced appends text as fs.append_text does and answers ok only once the data is on disk, on every leg | 0.72.0 | active | fixture | 0 |
 | C-492 | http.start_to connects only to the IP addresses it is given, in order, while the URL's host stays the TLS server name and the Host field | 0.72.0 | active | fixture | 0 |
+| C-493 | linux's functions exist on the native build for Linux only, and a first process starts, signals and waits for its workload and powers off without a fork or a panic | 0.72.0 | active | fixture | 0 |
+| C-494 | linux.mount, interface_up, add_address and set_default_route set a Linux system up, an address or a default route already there being ok, and answer the kernel's refusal as an err | 0.72.0 | active | fixture | 0 |
 
