@@ -28,10 +28,10 @@ Evidence classes (weakest → strongest): `doc-only` < `by-construction` <
 
 Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contract-provenance.toml)
 (`scripts/check-contract-provenance.py`: the instant the id entered this ledger against the instant
-the `since` release was tagged). Of 490 contracts: **requirements-first 185** (two-repo regime, since 2026-08-20),
+the `since` release was tagged). Of 491 contracts: **requirements-first 186** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-490 contracts
+491 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -525,4 +525,5 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-488 | jsonschema.errors lists every place a Value does not meet a JSON Schema draft 2020-12 schema, the same on every leg, and jsonschema.check refuses a schema it cannot use | 0.72.0 | active | fixture | 1 |
 | C-489 | net.parse_range reads an address range and net.range_holds answers whether it holds an address, an IPv4-mapped IPv6 address counting as its IPv4 address, the same on every leg | 0.72.0 | active | fixture | 0 |
 | C-490 | process.current_exe exists on the native target only, process.output_bytes and process.spawn_detached on native and the embedded host, and the other wasm legs refuse them at check time | 0.72.0 | active | fixture | 0 |
+| C-491 | fs.append_text_synced appends text as fs.append_text does and answers ok only once the data is on disk, on every leg | 0.72.0 | active | fixture | 0 |
 
