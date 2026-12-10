@@ -1,4 +1,3 @@
-// wasm:skip — linux's functions are declared @targets(linux)
 // @contract: C-493, C-494
 // linux (ADR-0044, #5140, #5141): what an ordinary user's process can see of
 // it, with no privilege: the workload's whole life, and the err each call that
