@@ -1319,3 +1319,19 @@ reviewed = "2026-12-10"
 by = "O6lvl4 (via the Claude session, 2026-12-10, author review against the implementation's tests, not read by the owner: tests/wasmhost_bind_test.rs's 4 tests and tests/wasmhost_replace_test.rs passed on native and on the embedded host, with WASI 0.2 and 0.3 guests: TCP and UDP binds moved and probed at both addresses, the local address of the socket and of an accepted connection, port 0, every BindAt that is refused, a listen answered with BindAt among them, a value echoed in a header and in a body cut at every place in it, streamed and kept, a body that ends inside a value, content-length, and an encoded body refused; crates/almide-rt-core/tests/wasmhost_replace.rs holds the longest value, what was written not being read again, empty values and trailers; against the implementation branches wasmhost-moved-binds and wasmhost-replace)"
 independent = "no"
 verdict = "accurate"
+
+[[section]]
+id = "ALS-R28"
+hash = "sha256:1f1b2944c942"
+reviewed = "2026-12-11"
+by = "an automated agent (O6lvl4 has not read this section yet), 2026-12-11, author review against the implementation on almide/almide's branch wasmhost-served: spec/embedded_cross/wasmhost_prepared.almd and tests/wasmhost_prepared_test.rs passed on native and on the embedded host: a fresh instance each time, every way a run ends, stdin and env given with a call, a full set of instances found from inside a hook, a 64-bit memory that does not fit, bytes that are no guest, and a guest prepared again. Not observed: the number of instances the pool holds, and a package that names another's guest"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-R29"
+hash = "sha256:e7ed954baed2"
+reviewed = "2026-12-11"
+by = "an automated agent (O6lvl4 has not read this section yet), 2026-12-11, author review against the implementation on almide/almide's branch wasmhost-served: tests/wasmhost_serve_test.rs passed on native and on the embedded host with a 0.3 handler: the guest's answers, a request of its own answered, refused, failed in the hook and sent on, four slow hooks side by side natively, a first and a second SIGTERM and SIGINT during a request and after serve returned, a site served again, and a policy that reads a local refused with E095; crates/almide-wasm-run/tests/wasmhost_serve.rs holds a 0.2 handler, the deadline's 500, the limit's 503, kept connections and what listen refuses. Not observed: the limit of 1000 and the 64 threads"
+independent = "no"
+verdict = "accurate"
