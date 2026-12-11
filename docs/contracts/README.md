@@ -31,7 +31,7 @@ Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contra
 the `since` release was tagged). Of 496 contracts: **requirements-first 191** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-496 contracts
+498 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -531,4 +531,6 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-494 | linux.mount, interface_up, add_address and set_default_route set a Linux system up, an address or a default route already there being ok, and answer the kernel's refusal as an err | 0.72.0 | active | fixture | 0 |
 | C-495 | a wasmhost policy can make a guest's bind at another address: nothing is opened where the guest asked, and the guest is told the address it asked for | 0.72.0 | active | fixture | 0 |
 | C-496 | GuestForward.replace puts something else in place of each value in a forwarded response's headers and streamed body before the guest or the sent hook sees it | 0.72.0 | active | fixture | 0 |
+| C-497 | a prepared wasmhost guest runs in a fresh instance for each invoke, ends as wasmhost.run ends, and a full set of instances is a value | 0.72.0 | active | fixture | 0 |
+| C-498 | wasmhost.serve publishes a wasi:http component on the address wasmhost.listen bound, its guest's network asked of the program's policy, until a stop signal | 0.72.0 | active | fixture | 0 |
 
