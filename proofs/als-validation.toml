@@ -701,9 +701,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R5"
-hash = "sha256:2e72d84869e0"
-reviewed = "2026-12-02"
-by = "O6lvl4 (via the Claude session, 2026-12-02, author review against ADR-0020 §5.5 to §5.7 in almide/almide: the serve paragraph now says the embedded lane runs the handler for one request at a time and native for up to max_in_flight at once with an app instance per worker (C-367 reworded, C-474), the forced stop flushes one process-wide stdout buffer on every platform (the Windows exception is gone with the per-thread buffer), and http.serve_with_limits with ServeLimits and its host field is stated (C-475); requirements-first — the implementation lands on almide after this pin, and spec/serve_cross/http_serve_concurrent.almd checks against the implementation branch adr0020-kv-serve; the rest of the section unchanged)"
+hash = "sha256:1bcd00f20d91"
+reviewed = "2026-12-11"
+by = "an automated agent (O6lvl4 has not read this amendment yet), re-review for `http.serve_keep_alive` (almide/almide#5139, owner ruling 2026-12-11 that persistent connections are opt-in): the new paragraph checked against almide/almide's server core, whose tests run each rule on both ways a server takes connections (crates/almide-rt-core/tests/http_server_keep_alive.rs), and against spec/serve_cross/http_serve_keep_alive.almd started on the native and the embedded wasm lane, which gave the same six answers on one connection. The rest of the section is the text reviewed on 2026-12-02"
 independent = "no"
 verdict = "accurate"
 
