@@ -1290,9 +1290,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R24"
-hash = "sha256:da076d35e22e"
-reviewed = "2026-12-10"
-by = "O6lvl4 (author review, 2026-12-10, after output_bytes and spawn_detached moved to @targets(native, embedded): spec/stdlib/process_native_test.almd's 2 tests passed on the native leg (the path current_exe answers, its text valid) and spec/stdlib/process_bytes_test.almd's 8 tests passed on the native leg and on the embedded host (bytes through stdin both ways, the output limit and cut, a child that writes before it reads, the deadline, the negative max, the detached child that is not this program's and has no terminal, its appended log and pid, every refusal, and valid err texts); the stock wasm leg refuses all three at check time and the embedded host refuses current_exe, against the implementation branch embedded-process)"
+hash = "sha256:381692459e52"
+reviewed = "2026-12-12"
+by = "an automated agent (O6lvl4 has not read this text yet), 2026-12-12, author review of the amended paragraph on process.spawn_detached against almide/almide#5280: tests/spawn_detached_log_test.rs's 4 tests passed on native and on the embedded host on macOS (a log outside [permissions] fs, through a link and a dangling link refused; a directory flipped to a link during 400 starts; a dir named -P, -, found along CDPATH, and data/link/..; a dependency's own list), and spec/stdlib/process_bytes_test.almd on both. The rest of the section is as the author review of 2026-12-10 left it. Not observed: Windows"
 independent = "no"
 verdict = "accurate"
 
