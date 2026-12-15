@@ -434,10 +434,22 @@ Contracts: C-405。
 無い）応答、Content-Length より短い本文、0 チャンクで終わらないチャンク本文は、
 呼び出しハンドルのクライアント（`http.start` + `http.wait`）と同じ
 `malformed or incomplete response from "<url>"` の err である。Content-Length より
-長い本文はその長さで切る。HEAD への応答と `204`・`304` は本文を持たない。どちらの
-枠付けフィールドも無い本文は接続の終わりまでである。最終応答の頭部が 1 MiB
-（`HTTP_MAX_HEAD_BYTES`）以内に揃わなければ同じ err。テスト: 実装側の
-`crates/almide-rt-core/tests/almide_rt_core_http.rs`。Contracts: C-408。
+長い本文はその長さで切る。本文の長さは、両方のクライアントが 1 つの規則で決める
+（RFC 9112 §6.3。Go の net/http と同じ）: HEAD への応答と `1xx`・`204`・`304` は、
+枠付けフィールドが何と言っても本文を持たず、頭部の終わりで揃う（相手がその後
+TLS の close_notify なしで切っても同じ）。`Transfer-Encoding` は `chunked` ちょうど
+だけを受け、`Content-Length` より優先する。ほかの符号化は本文として渡さず断る。
+`Content-Length` は数字だけで、複数の値は一致するときだけ受ける。どちらの
+枠付けフィールドも無い本文は接続の終わりまでである。長さかチャンクで枠付けされた
+本文は、揃った時点で終わり、相手が切るのを待たない。最終応答の頭部が 1 MiB
+（`HTTP_MAX_HEAD_BYTES`）以内に揃わなければ同じ err。
+
+クライアントが送る本文の枠付けはクライアントのもので、呼び出し側の
+`Content-Length` は捨てる（C-385）。空でない本文にはその長さの `Content-Length`
+をちょうど 1 つ付け、空の本文には `POST`・`PUT`・`PATCH` のとき
+`Content-Length: 0` を付ける（Go と Python も同じで、付けない要求をサーバーは
+`411` で断ってよい）。ほかのメソッドの空の本文には長さを付けない。テスト: 実装側の
+`crates/almide-rt-core/tests/almide_rt_core_http.rs`。Contracts: C-385、C-408。
 
 `net.tcp_*` 族（`tcp_listen`・`tcp_accept`・`tcp_connect`・`tcp_read`・
 `tcp_read_exact`・`tcp_read_timeout`・`tcp_write`・`tcp_available`・
