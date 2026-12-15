@@ -2168,41 +2168,6 @@ impl Interp {
                         })
                     }
                     None => {
-                        // the checker infers a nominal type for an anonymous literal
-                        // whose field set matches exactly one declared record type
-                        // (r5_wasm_inferred_record_repr); mirror that when unambiguous
-                        let names: Vec<&str> = out.iter().map(|(k, _)| &**k).collect();
-                        let mut hits: Vec<String> = Vec::new();
-                        for (tname, decl) in self.types.iter() {
-                            if let TypeBody::Record(fds) = &decl.body {
-                                if fds.len() == names.len()
-                                    && fds.iter().all(|fd| names.contains(&fd.name.as_str()))
-                                {
-                                    hits.push(tname.clone());
-                                }
-                            }
-                        }
-                        if hits.len() == 1 {
-                            let t = hits.pop().unwrap();
-                            let decl = self.types.get(&t).cloned().unwrap();
-                            if let TypeBody::Record(fds) = &decl.body {
-                                let mut ordered: Vec<(Rc<str>, Value)> =
-                                    Vec::with_capacity(fds.len());
-                                for fd in fds {
-                                    let (k, v) = out
-                                        .iter()
-                                        .find(|(k, _)| &**k == fd.name.as_str())
-                                        .cloned()
-                                        .unwrap();
-                                    let v = self.retag(v, Some(&fd.ty));
-                                    ordered.push((k, v));
-                                }
-                                return Ok(Value::Record {
-                                    type_name: Some(Rc::from(t.as_str())),
-                                    fields: Rc::new(ordered),
-                                });
-                            }
-                        }
                         // anonymous: field-name order (ALS-R2) — a stable insertion sort
                         let mut sorted: Vec<(Rc<str>, Value)> = Vec::with_capacity(out.len());
                         for item in out {
@@ -2658,35 +2623,7 @@ impl Interp {
                 let o = self.eval(env, obj)?;
                 let i = self.eval(env, idx)?;
                 let o = self.force(o)?;
-                match (o, i) {
-                    (Value::List(xs), Value::Int(i)) => {
-                        if i < 0 || i as usize >= xs.len() {
-                            Err(Flow::Abort("index out of bounds".into()))
-                        } else {
-                            Ok(xs[i as usize].clone())
-                        }
-                    }
-                    (Value::Map(kvs), k) => Ok(
-                        match kvs.iter().find(|(k2, _)| values_eq(k2, &k) == Some(true)) {
-                            Some((_, v)) => Value::Some(Rc::new(v.clone())),
-                            None => Value::None,
-                        },
-                    ),
-                    // C-067: `b[i]` reads the byte as 0..255 directly, and
-                    // aborts outside 0..len like a list read
-                    (Value::Bytes(b), Value::Int(i)) => {
-                        let b = b.borrow();
-                        if i < 0 || i as usize >= b.len() {
-                            Err(Flow::Abort("index out of bounds".into()))
-                        } else {
-                            Ok(Value::Int(i64::from(b[i as usize])))
-                        }
-                    }
-                    (o, i) => self.abstain(
-                        "semantics:index",
-                        format!("indexing a {} with a {}", o.type_name(), i.type_name()),
-                    ),
-                }
+                self.index_value(o, i)
             }
             Expr::Member { obj, name } => {
                 if let Expr::Ident(m) = &**obj {
@@ -3686,6 +3623,74 @@ impl Interp {
         }
     }
 
+    fn index_value(&mut self, o: Value, i: Value) -> R {
+        match (o, i) {
+            (Value::List(xs), Value::Int(i)) => {
+                if i < 0 || i as usize >= xs.len() {
+                    Err(Flow::Abort("index out of bounds".into()))
+                } else {
+                    Ok(xs[i as usize].clone())
+                }
+            }
+            (Value::Map(kvs), k) => Ok(
+                match kvs.iter().find(|(k2, _)| values_eq(k2, &k) == Some(true)) {
+                    Some((_, v)) => Value::Some(Rc::new(v.clone())),
+                    None => Value::None,
+                },
+            ),
+            // C-067: `b[i]` reads the byte as 0..255 directly, and
+            // aborts outside 0..len like a list read
+            (Value::Bytes(b), Value::Int(i)) => {
+                let b = b.borrow();
+                if i < 0 || i as usize >= b.len() {
+                    Err(Flow::Abort("index out of bounds".into()))
+                } else {
+                    Ok(Value::Int(i64::from(b[i as usize])))
+                }
+            }
+            (o, i) => self.abstain(
+                "semantics:index",
+                format!("indexing a {} with a {}", o.type_name(), i.type_name()),
+            ),
+        }
+    }
+
+    /// ALS-ST4: each index of a target runs once, so the value a place holds
+    /// is read through the indexes already evaluated.
+    fn place_value(&mut self, env: &Rc<Env>, place: &Expr, at: &[Value]) -> R {
+        let Some((last, rest)) = at.split_last() else {
+            return self.eval(env, place);
+        };
+        match place {
+            Expr::Index { obj, .. } => {
+                let o = self.place_value(env, obj, rest)?;
+                self.index_value(o, last.clone())
+            }
+            Expr::Member { obj, name } => match self.place_value(env, obj, at)? {
+                Value::Record { fields, .. } => fields
+                    .iter()
+                    .find(|(n, _)| &**n == name.as_str())
+                    .map(|(_, v)| v.clone())
+                    .ok_or_else(|| Flow::Fatal(format!("no field `{name}` on record"))),
+                other => self.abstain(
+                    "semantics:field-assign",
+                    format!("field assignment through a {}", other.type_name()),
+                ),
+            },
+            Expr::TupleIndex { obj, k } => match self.place_value(env, obj, at)? {
+                Value::Tuple(items) => items
+                    .get(*k)
+                    .cloned()
+                    .ok_or_else(|| Flow::Fatal(format!("tuple index .{k} out of range"))),
+                other => self.abstain(
+                    "semantics:tuple-assign",
+                    format!("element {k} assignment through a {}", other.type_name()),
+                ),
+            },
+            _ => self.eval(env, place),
+        }
+    }
+
     fn assign_place(&mut self, env: &Rc<Env>, place: &Expr, v: Value) -> Result<(), Flow> {
         let mut at = Vec::new();
         self.place_indices(env, place, &mut at)?;
@@ -3723,7 +3728,7 @@ impl Interp {
                 let Some(i) = at.pop() else {
                     return Err(Flow::Fatal("a place index was not evaluated".into()));
                 };
-                let cur = self.eval(env, obj)?;
+                let cur = self.place_value(env, obj, at)?;
                 let updated = match (cur, i) {
                     (Value::List(xs), Value::Int(i)) => {
                         if i < 0 || i as usize >= xs.len() {
@@ -3781,7 +3786,7 @@ impl Interp {
                 self.assign_place_at(env, obj, updated, at)
             }
             Expr::Member { obj, name } => {
-                let cur = self.eval(env, obj)?;
+                let cur = self.place_value(env, obj, at)?;
                 let updated = match cur {
                     Value::Record { type_name, fields } => {
                         let mut nf = (*fields).clone();
@@ -3809,7 +3814,7 @@ impl Interp {
             // `t.0`, `p.1.xs`): the tuple with that element replaced is
             // written back through the tuple's own place
             Expr::TupleIndex { obj, k } => {
-                let updated = match self.eval(env, obj)? {
+                let updated = match self.place_value(env, obj, at)? {
                     Value::Tuple(xs) if *k < xs.len() => {
                         let mut nv = (*xs).clone();
                         nv[*k] = narrow_like(&nv[*k], v);
