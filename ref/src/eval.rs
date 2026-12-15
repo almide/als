@@ -2168,41 +2168,6 @@ impl Interp {
                         })
                     }
                     None => {
-                        // the checker infers a nominal type for an anonymous literal
-                        // whose field set matches exactly one declared record type
-                        // (r5_wasm_inferred_record_repr); mirror that when unambiguous
-                        let names: Vec<&str> = out.iter().map(|(k, _)| &**k).collect();
-                        let mut hits: Vec<String> = Vec::new();
-                        for (tname, decl) in self.types.iter() {
-                            if let TypeBody::Record(fds) = &decl.body {
-                                if fds.len() == names.len()
-                                    && fds.iter().all(|fd| names.contains(&fd.name.as_str()))
-                                {
-                                    hits.push(tname.clone());
-                                }
-                            }
-                        }
-                        if hits.len() == 1 {
-                            let t = hits.pop().unwrap();
-                            let decl = self.types.get(&t).cloned().unwrap();
-                            if let TypeBody::Record(fds) = &decl.body {
-                                let mut ordered: Vec<(Rc<str>, Value)> =
-                                    Vec::with_capacity(fds.len());
-                                for fd in fds {
-                                    let (k, v) = out
-                                        .iter()
-                                        .find(|(k, _)| &**k == fd.name.as_str())
-                                        .cloned()
-                                        .unwrap();
-                                    let v = self.retag(v, Some(&fd.ty));
-                                    ordered.push((k, v));
-                                }
-                                return Ok(Value::Record {
-                                    type_name: Some(Rc::from(t.as_str())),
-                                    fields: Rc::new(ordered),
-                                });
-                            }
-                        }
                         // anonymous: field-name order (ALS-R2) — a stable insertion sort
                         let mut sorted: Vec<(Rc<str>, Value)> = Vec::with_capacity(out.len());
                         for item in out {
