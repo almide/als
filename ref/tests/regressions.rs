@@ -137,3 +137,27 @@ effect fn main() -> Unit = {
 "#;
     assert_eq!(run("pipe-stage-bang", src), "hit 20\ntotal 12\n");
 }
+
+#[test]
+fn a_mut_argument_that_is_an_element_writes_back_to_it() {
+    let src = include_str!("../../spec/wasm_cross/mut_param_element_place.almd");
+    let expected = r#"8 20 2 1
+["a!", "b"] ["a"]
+[2, 3, 3]
+[[1], [2, 6]] some(5) [[1], [2]] [1]
+[[1, 0, 1, 2], [2, 6, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]]
+[1, 3] (2, [2, 9])
+(2, [3, 9], "a")
+[[0, 1], [0], [0]] 2
+[[0, 1], [0], [0, 0, 1, 2]] 4
+[[0, 1, 2], [0], [0, 0, 1, 2]]
+[2, 7, 3] [8, 4]
+err("big") 9
+err("big") 7
+3 2
+[[1, 3], [3]]
+[1, 0, 1, 2, 8, 9]
+[0, 7] [0]
+"#;
+    assert_eq!(run("mut-param-element-place", src), expected);
+}
