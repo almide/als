@@ -829,9 +829,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-M13"
-hash = "sha256:70ec07bf6bb7"
-reviewed = "2026-10-26"
-by = "O6lvl4 (via the Claude session, 2026-10-26, stdlib removal mirror (almide remove-old, epoch 15): the section's removed spellings replaced by their epoch-15 replacements, text mirrored from almide remove-old and checked against the amended contracts and the fixtures as almide carries them"
+hash = "sha256:1dd7bea8607a"
+reviewed = "2026-12-16"
+by = "the Claude session, author review (2026-12-16) of the sentences added for almide#5480, a mut argument that is a list element or a tuple part: the 17 lines spec/wasm_cross/mut_param_element_place.almd prints were worked out by hand from the text and are asserted against the reference evaluator (ref/tests/regressions.rs); the native and wasm legs are judged in almide#5481. The evaluator ran an index a second time at the write-back and dropped a method-form stdlib mutator on an element; both were corrected to the rule. The rest of the section is as the 2026-10-26 review left it"
 independent = "no"
 verdict = "accurate"
 
