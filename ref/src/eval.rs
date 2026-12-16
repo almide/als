@@ -996,7 +996,19 @@ impl Interp {
                         // both are the identity between same-class fns
                         let total = me_class == (false, false, false);
                         let ok_shape = !total || !unwrapped;
-                        if me_class == g_class && ok_shape && g.sig.params.len() == args.len() {
+                        // a `mut` argument goes back to its place after the
+                        // call; only a self call that hands its own parameter
+                        // on keeps the frame that write lands in
+                        let same = Rc::ptr_eq(&g, me);
+                        let stays = g.sig.params.iter().zip(args.iter()).all(|(p, a)| {
+                            !p.mutable
+                                || (same && matches!(a, Arg::Pos(Expr::Ident(n)) if *n == p.name))
+                        });
+                        if me_class == g_class
+                            && ok_shape
+                            && stays
+                            && g.sig.params.len() == args.len()
+                        {
                             let (pos, named) = self.eval_args(env, args)?;
                             if named.is_empty() {
                                 return Ok(if Rc::ptr_eq(&g, me) {
@@ -1361,7 +1373,7 @@ impl Interp {
     }
 
     fn eval_args(&mut self, env: &Rc<Env>, args: &[Arg]) -> Result<Args, Flow> {
-        self.eval_args_held(env, args, &|_| false)
+        self.eval_args_held(env, args, &|_| false, &|_| false, &mut Vec::new())
     }
 
     fn eval_args_of(
@@ -1370,10 +1382,29 @@ impl Interp {
         args: &[Arg],
         f: &FnDecl,
         first: usize,
+        at: &mut Vec<Vec<Value>>,
     ) -> Result<Args, Flow> {
-        self.eval_args_held(env, args, &|i| {
-            f.sig.params.get(first + i).is_some_and(|p| !p.mutable)
-        })
+        let param = |i: usize| f.sig.params.get(first + i);
+        let held = |i: usize| param(i).is_some_and(|p| !p.mutable);
+        let written = |i: usize| param(i).is_some_and(|p| p.mutable);
+        self.eval_args_held(env, args, &held, &written, at)
+    }
+
+    /// C-132: the final value of each `mut` parameter goes back to the place
+    /// its argument names, through the indexes the call evaluated. A
+    /// non-place argument has no slot.
+    fn write_back(
+        &mut self,
+        env: &Rc<Env>,
+        places: &[Option<&Expr>],
+        at: &mut [Vec<Value>],
+        finals: Vec<(usize, Value)>,
+    ) {
+        for (i, v) in finals {
+            if let (Some(Some(place)), Some(held)) = (places.get(i), at.get_mut(i)) {
+                let _ = self.assign_place_at(env, place, v, held);
+            }
+        }
     }
 
     fn writes_in_place(&self, env: &Rc<Env>, a: &Arg) -> bool {
@@ -1405,13 +1436,22 @@ impl Interp {
         env: &Rc<Env>,
         args: &[Arg],
         held: &dyn Fn(usize) -> bool,
+        written: &dyn Fn(usize) -> bool,
+        at: &mut Vec<Vec<Value>>,
     ) -> Result<Args, Flow> {
         let mut pos = Vec::new();
         let mut named = Vec::new();
         for (i, a) in args.iter().enumerate() {
             match a {
                 Arg::Pos(e) => {
-                    let v = self.eval(env, e)?;
+                    let mut indexes = Vec::new();
+                    let v = if written(pos.len()) && is_place(e) {
+                        self.place_indices(env, e, &mut indexes)?;
+                        self.place_value(env, e, &indexes)?
+                    } else {
+                        self.eval(env, e)?
+                    };
+                    at.push(indexes);
                     let v = self.force(v)?;
                     let later_writes = held(pos.len())
                         && args[i + 1..].iter().any(|l| self.writes_in_place(env, l));
@@ -1500,13 +1540,30 @@ impl Interp {
                 }
             }
         }
-        let (pos, named) = self.eval_args(env, args)?;
+        let mut at = Vec::new();
+        self.place_indices(env, &place, &mut at)?;
+        let first = self.place_value(env, &place, &at)?;
+        self.call_in_place_at(env, full, &place, first, at, &args[1..])
+    }
+
+    fn call_in_place_at(
+        &mut self,
+        env: &Rc<Env>,
+        full: &str,
+        place: &Expr,
+        first: Value,
+        mut at: Vec<Value>,
+        rest: &[Arg],
+    ) -> R {
+        let first = self.force(first)?;
+        let (mut pos, named) = self.eval_args(env, rest)?;
         if !named.is_empty() {
             return self.abstain(
                 "syntax:named-arg-std",
                 "named arguments to a stdlib mutator",
             );
         }
+        pos.insert(0, first);
         // `list.pop` on any place (a record field, a field path, a `mut`
         // record parameter's field): the list without its last element is
         // written back and the element answered — some(last), none on empty
@@ -1522,11 +1579,11 @@ impl Interp {
                 Some(x) => Value::Some(Rc::new(x)),
                 None => Value::None,
             };
-            self.assign_place(env, &place, Value::List(Rc::new(xs)))?;
+            self.assign_place_at(env, place, Value::List(Rc::new(xs)), &mut at)?;
             return Ok(ret);
         }
         let updated = stdlib::call(self, full, pos)?;
-        self.assign_place(env, &place, updated)?;
+        self.assign_place_at(env, place, updated, &mut at)?;
         Ok(Value::Unit)
     }
 
@@ -1624,18 +1681,15 @@ impl Interp {
                     };
                 }
                 if let Some(f) = self.fns.get(name).cloned() {
-                    let (pos, named) = self.eval_args_of(env, args, &f, 0)?;
+                    let mut at = Vec::new();
+                    let (pos, named) = self.eval_args_of(env, args, &f, 0, &mut at)?;
                     if f.sig.params.iter().any(|p| p.mutable) {
                         // C-132/C-226: a `mut` parameter's final value writes
                         // back through the caller's place at EVERY call
                         // position; a non-place argument simply has no slot
                         let mut finals = Vec::new();
                         let r = self.call_fn_muts(&f, pos, named, Some(&mut finals));
-                        for (i, v) in finals {
-                            if let Some(Arg::Pos(pe)) = args.get(i) {
-                                let _ = self.assign_place(env, pe, v);
-                            }
-                        }
+                        self.write_back(env, &arg_places(args), &mut at, finals);
                         return r;
                     }
                     return self.call_fn(&f, pos, named);
@@ -1692,18 +1746,15 @@ impl Interp {
                 } = &**obj
                 {
                     if let Some(f) = self.methods.get(&(t.clone(), name.clone())).cloned() {
-                        let (pos, named) = self.eval_args_of(env, args, &f, 0)?;
+                        let mut at = Vec::new();
+                        let (pos, named) = self.eval_args_of(env, args, &f, 0, &mut at)?;
                         if f.sig.params.iter().any(|p| p.mutable) {
                             // `T.m(x)` with `mut self` (or a later `mut`
                             // parameter) writes back through the argument's
                             // place, as `x.m()` does
                             let mut finals = Vec::new();
                             let r = self.call_fn_muts(&f, pos, named, Some(&mut finals));
-                            for (i, v) in finals {
-                                if let Some(Arg::Pos(pe)) = args.get(i) {
-                                    let _ = self.assign_place(env, pe, v);
-                                }
-                            }
+                            self.write_back(env, &arg_places(args), &mut at, finals);
                             return r;
                         }
                         return self.call_fn(&f, pos, named);
@@ -1729,7 +1780,13 @@ impl Interp {
                     }
                 }
                 // value receiver: field-fn, convention method, or UFCS stdlib
-                let recv = self.eval(env, obj)?;
+                let mut recv_at = Vec::new();
+                let recv = if is_place(obj) {
+                    self.place_indices(env, obj, &mut recv_at)?;
+                    self.place_value(env, obj, &recv_at)?
+                } else {
+                    self.eval(env, obj)?
+                };
                 if let Value::Record { fields, .. } = &recv {
                     if let Some((_, Value::Fn(c))) =
                         fields.iter().find(|(n, _)| &**n == name.as_str())
@@ -1747,7 +1804,8 @@ impl Interp {
                 }
                 if let Some(t) = Self::value_type_name(&recv) {
                     if let Some(f) = self.methods.get(&(t.clone(), name.clone())).cloned() {
-                        let (mut pos, named) = self.eval_args_of(env, args, &f, 1)?;
+                        let mut at = vec![recv_at];
+                        let (mut pos, named) = self.eval_args_of(env, args, &f, 1, &mut at)?;
                         pos.insert(0, recv);
                         if f.sig.params.iter().any(|p| p.mutable) {
                             // C-226 at the method-call position: a `mut self`
@@ -1756,13 +1814,9 @@ impl Interp {
                             // the caller's place, as a named call does
                             let mut finals = Vec::new();
                             let r = self.call_fn_muts(&f, pos, named, Some(&mut finals));
-                            for (i, v) in finals {
-                                if i == 0 {
-                                    let _ = self.assign_place(env, obj, v);
-                                } else if let Some(Arg::Pos(pe)) = args.get(i - 1) {
-                                    let _ = self.assign_place(env, pe, v);
-                                }
-                            }
+                            let mut places = vec![Some(&**obj)];
+                            places.extend(arg_places(args));
+                            self.write_back(env, &places, &mut at, finals);
                             return r;
                         }
                         return self.call_fn(&f, pos, named);
@@ -1805,6 +1859,10 @@ impl Interp {
                     }
                 }
                 match Self::module_of(&recv) {
+                    Some(m) if IN_PLACE.contains(&format!("{m}.{name}").as_str()) => {
+                        let full = format!("{m}.{name}");
+                        self.call_in_place_at(env, &full, obj, recv, recv_at, args)
+                    }
                     Some(m) => {
                         let (mut pos, named) = self.eval_args(env, args)?;
                         if !named.is_empty() {
@@ -1820,18 +1878,15 @@ impl Interp {
                     // parameter written back through the receiver's place
                     None => match self.fns.get(name.as_str()).cloned() {
                         Some(f) => {
-                            let (mut pos, named) = self.eval_args_of(env, args, &f, 1)?;
+                            let mut at = vec![recv_at];
+                            let (mut pos, named) = self.eval_args_of(env, args, &f, 1, &mut at)?;
                             pos.insert(0, recv);
                             if f.sig.params.iter().any(|p| p.mutable) {
                                 let mut finals = Vec::new();
                                 let r = self.call_fn_muts(&f, pos, named, Some(&mut finals));
-                                for (i, v) in finals {
-                                    if i == 0 {
-                                        let _ = self.assign_place(env, obj, v);
-                                    } else if let Some(Arg::Pos(pe)) = args.get(i - 1) {
-                                        let _ = self.assign_place(env, pe, v);
-                                    }
-                                }
+                                let mut places = vec![Some(&**obj)];
+                                places.extend(arg_places(args));
+                                self.write_back(env, &places, &mut at, finals);
                                 return r;
                             }
                             self.call_fn(&f, pos, named)
@@ -3664,6 +3719,7 @@ impl Interp {
         match place {
             Expr::Index { obj, .. } => {
                 let o = self.place_value(env, obj, rest)?;
+                let o = self.force(o)?;
                 self.index_value(o, last.clone())
             }
             Expr::Member { obj, name } => match self.place_value(env, obj, at)? {
@@ -3689,12 +3745,6 @@ impl Interp {
             },
             _ => self.eval(env, place),
         }
-    }
-
-    fn assign_place(&mut self, env: &Rc<Env>, place: &Expr, v: Value) -> Result<(), Flow> {
-        let mut at = Vec::new();
-        self.place_indices(env, place, &mut at)?;
-        self.assign_place_at(env, place, v, &mut at)
     }
 
     fn assign_place_at(
@@ -4832,14 +4882,26 @@ fn narrow_like(cur: &Value, v: Value) -> Value {
     }
 }
 
-/// a variable or a field path of one — an expression an argument's
-/// write-back can reach
+/// a variable, or a path of fields, tuple parts and indexes from one — an
+/// expression an argument's write-back can reach
 fn is_place(e: &Expr) -> bool {
     match e {
-        Expr::Ident(_) => true,
-        Expr::Member { obj, .. } => is_place(obj),
+        Expr::Ident(_) | Expr::TypeName { module: None, .. } => true,
+        Expr::Member { obj, .. } | Expr::TupleIndex { obj, .. } | Expr::Index { obj, .. } => {
+            is_place(obj)
+        }
         _ => false,
     }
+}
+
+fn arg_places(args: &[Arg]) -> Vec<Option<&Expr>> {
+    args.iter()
+        .filter(|a| !matches!(a, Arg::Named(..)))
+        .map(|a| match a {
+            Arg::Pos(e) => Some(e),
+            _ => None,
+        })
+        .collect()
 }
 
 /// C-180: re-wrap an i64 lane value at the declared width — signed widths
