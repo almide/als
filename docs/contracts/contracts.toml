@@ -764,7 +764,7 @@ evidence  = [
 id        = "C-046"
 spec      = "ALS-M2"
 title     = "Record spread-update and cross-module monomorphization are byte-identical"
-statement = "Record spread-update (`{ ...rec, field: v }`) and the monomorphizer's lifted-function generation across module / diamond-dependency boundaries (the spread-heavy record + pipe-chain + shared-import pattern that broke the Almide UI animation module) produce byte-identical results native == wasm. The spread copies all unmentioned fields and overrides the named ones; shared imports through a diamond no longer generate broken lifted functions on either target."
+statement = "Record spread-update (`{ ...rec, field: v }`) and the monomorphizer's lifted-function generation across module / diamond-dependency boundaries (the spread-heavy record + pipe-chain + shared-import pattern that broke an animation package) produce byte-identical results native == wasm. The spread copies all unmentioned fields and overrides the named ones; shared imports through a diamond no longer generate broken lifted functions on either target."
 since     = "0.24.0"
 status    = "active"
 evidence  = [
