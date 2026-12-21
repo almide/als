@@ -248,7 +248,14 @@ err を返さない型なので、呼び出し側の `!` は何もしない（�
 動いている間に最初の SIGTERM か SIGINT（Windows では Ctrl-C か Ctrl-Break）が届くと、
 ホストは受理をやめ（まだ受理していない接続は答えずに閉じる）、処理中の要求をすべて
 最後まで処理して答え、stdout を flush し、`http.serve` から戻る。したがって後続の
-文が走り、終了コードは main のものになる。二つ目のシグナル（この後始末の間でも、
+文が走り、終了コードは main のものになる。上限の `stop_timeout_ms` が要求タイムアウトより
+短いとき（C-475。`http.serve` ではどちらも 30 秒なので短くならない）、後始末は
+`stop_timeout_ms` までしか待たない。そのとき処理中の要求はあきらめ、その接続を答えずに
+閉じ、stdout を flush して `http.serve` から戻る。`0` なら何も待たない。走っている
+ハンドラは中断できないので、その答えはどこにも届かず、ハンドラはプロセスとともに終わる。
+埋め込みレーンではハンドラが `serve` を呼んだスレッドで走るので、実行はそこで終わる。
+stdout を flush し、終了コードは 0 で、`serve` の後の文は走らない。
+二つ目のシグナル（この後始末の間でも、
 `serve` が戻った後でもよい）、または要求タイムアウト（`http.serve` は 30 秒、
 `http.serve_with_limits` は `request_timeout_ms`）を過ぎても後始末が待っている
 ことは、stdout を flush して終了コード 1 で終わらせ、処理中の要求には答えない。
@@ -269,7 +276,10 @@ stderr の記録を比べ、使用中のポートで起動して中断を比べ�
 向けて両レグで起動する終了しないサーバー fixture。ハンドラが眠っている要求の最中に
 SIGTERM を 1 回送ると、その要求に答え、`http.serve` の後に main が書く行まで
 すべての行をファイルに残し、終了コード 0 で終わる。止まった要求の最中に SIGTERM を
-2 回送ると、停止前に書いたすべての行を残して終了コード 1 で終わる）
+2 回送ると、停止前に書いたすべての行を残して終了コード 1 で終わる）、
+実装側の `tests/http_serve_receive_test.rs`（`stop_timeout_ms` が 0 と 600 のとき、
+眠っている要求の最中の SIGTERM がその時間で要求をあきらめ、答えずに終了コード 0 で
+終わることを native と埋め込みレーンで確かめる）
 
 **同時に処理する要求と出力**（C-474、almide/almide#2665）。native では、
 `http.serve` と `http.serve_with_limits` はハンドラを最大 `max_in_flight` 件
@@ -328,17 +338,35 @@ effect fn main() -> Unit = {
 | `request_timeout_ms` | 受理から数える。そのあいだに読み終わらない要求は `503`。ハンドラがそれより遅く答えると、その答えは `503` に置き換わる | 30000 |
 | `max_body_bytes` | 本文がこれより長い要求（`Content-Length` の宣言でも chunked でも）は `413`。ハンドラは呼ばれない | 1048576 |
 | `host` | 待ち受けるアドレス。IPv4 か IPv6 のアドレスをそのまま書く | `"0.0.0.0"` |
+| `body_timeout_ms` | 頭部が届いてから、またはハンドラが本文を求めてから数える。そのあいだに揃わない本文は `408` で、接続を閉じる | 30000 |
+| `handler_reads_body` | `true` なら、ハンドラは頭部だけで呼ばれ、本文は `http.receive` で求める | `false` |
+| `stop_timeout_ms` | `request_timeout_ms` より短いとき、停止のシグナルが処理中の要求を待つ時間。過ぎたら答えずに接続を閉じ、`serve` が戻る。`0` は待たない | 30000 |
 
 - `http.serve(port, app)` は `http.serve_with_limits(port, app, http.serve_limits())`
   と同じである。待ち受けは `0.0.0.0:<port>` のままである。
+- `ServeLimits` のフィールドは 7 つである。最初の 4 つだけを書いたレコードリテラルは
+  型エラーになり、`{ ...http.serve_limits(), … }` と書けば残りは既定の値になる。
 - `host` が `"127.0.0.1"` なら、同じ機械からしか届かない。名前の解決はしない。
   アドレスでない `host` は bind の失敗と同じ扱いで、何も serve する前に、stderr に
   `Error: bind failed: the host is not an IP address: <引用した host>` を書いて
   終了コード 1 で終わる。
-- `max_in_flight` と `request_timeout_ms` は 1 未満なら 1、`max_body_bytes` は
-  負なら 0 として扱う。
+- `max_in_flight`・`request_timeout_ms`・`body_timeout_ms` は 1 未満なら 1、
+  `max_body_bytes` と `stop_timeout_ms` は負なら 0 として扱う。
 - 要求の頭部の締め切りは、10 秒と `request_timeout_ms` の短いほうである（C-389）。
-  停止のシグナルのあとの後始末も `request_timeout_ms` まで待つ。
+  本文が揃う前に `request_timeout_ms` が先に過ぎれば `503` である。
+  停止のシグナルのあとの後始末は `request_timeout_ms` より長くは待たない。それを
+  過ぎると、上の強制停止として終了コード 1 で終わる。
+- `http.receive(req) -> Result[HttpRequest, String]` は本文をそのときに読んだ要求を
+  返す。native と埋め込みレーンにあり、標準 wasm のビルドで届くと E081 で拒否される。
+  `handler_reads_body` が `true` なら、ハンドラが `receive` を呼ぶまで `http.body(req)`
+  は `""` である。本文は `max_body_bytes`・求めてから `body_timeout_ms`・要求自身の
+  締め切りのうちで読む。読めなければ err がその理由（`max_body_bytes` より大きい、
+  `body_timeout_ms` か要求の締め切りより遅い、フレーミングが壊れている）を言う。
+  ハンドラがその err で（`!` で）あきらめると、サーバーがそれぞれ `413`・`408`・
+  `503`・`400` で答える。ハンドラが err を扱って自分で答えたときは、答えのあと接続を
+  閉じる。同じ要求の 2 回目の `receive` は err である。`receive` せずに答えたハンドラの
+  接続も閉じる。`handler_reads_body` が `false` なら本文はハンドラを呼ぶ前に読まれて
+  おり、`receive` は要求をそのまま返す。
 - `serve` に渡すアプリは `http.serve` と同じくインスタンスに閉じている（E095、
   E008）。`limits` は main が 1 回計算するふつうの値である。
 - native と埋め込みレーンは同じ答えを返す。埋め込みレーンではハンドラは 1 件ずつ
@@ -356,6 +384,7 @@ effect fn main() -> Unit = {
   要求のとき（`Connection` の値によらない）。サーバー自身が要求を断ったとき、または
   `503` で答えたとき。次の要求の先頭が、この要求と一緒に読まれていたとき（その要求は
   実行も応答もされない）。停止中のとき。`max_in_flight` の空きがないとき。
+  `handler_reads_body` のもとでハンドラが本文を `receive` せずに答えたとき。
 - ハンドラの `err`、ハンドラの中断、断られた応答（`500`）では接続を残す。
 - 1 本の接続の要求は 1 件ずつ走り、来た順に答える。答えている最中に届いた要求には、
   その次に答える。
@@ -380,7 +409,12 @@ effect fn main() -> Unit = {
 `spec/serve_cross/http_serve_keep_alive.almd`（同じドライバが両方のレーンで起動し、
 1 本の接続で送った 6 件の要求への答えがレーン間で一致すること、`keep_alive_ms` が 0 の
 とき接続が閉じること、停止のシグナルで待機中の接続が閉じ、処理中の要求が答えられることを
-確かめる）
+確かめる）、実装側の `tests/http_serve_receive_test.rs`（native と埋め込みレーンで、
+本文を終えない 40 の呼び出し元が 8 つの空きを占めても、トークンを持つ呼び出し元に
+答えること、`receive` した本文が送ったものであり、読めない本文がサーバーの答えになる
+ことを確かめる）、`crates/almide-rt-core/tests/http_server_receive.rs` と
+`crates/almide-rt-core/tests/http_server_stop.rs`（サーバーコアの `408`・
+`receive`・`stop_timeout_ms`）
 
 serve の形のプログラム（`main` の本体がちょうど 1 つの `http.serve(port, app)`
 呼び出しで、その前には `port` だけが読む `let` しか置かない）を
