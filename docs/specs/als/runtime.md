@@ -1,6 +1,6 @@
 # ALS — 実行時規範（Runtime）
 
-> Last updated: 2026-12-12
+> Last updated: 2026-12-22
 
 プログラム実行の観測規範（エラー終了・文字列補間の表示形・並行コンビネータ）。
 参照方法は [strings.md](strings.md) 冒頭と同じ。
@@ -624,12 +624,15 @@ Contracts: C-274。
   **ASCII のみ**（フィールド名は `token` であり、v0 の
   `eq_ignore_ascii_case` と一致させる — Unicode の `string.to_lower` を
   使ってはならない）。`header` は最初の一致を返し、無ければ none。
-- **1つのフィールド名につきエントリは高々1つ。** 書き込み（`set_header`・
-  `with_headers`）は大小文字を無視して既存エントリの**値をその場で上書き**
-  し（名前の綴りは最初に格納されたものを保つ・位置も動かない）、無ければ
-  末尾に追加する。ゆえに `header(set_header(r, k, v), k') == some(v)`
-  は `k` と `k'` が ASCII 大小文字違いなら常に成り立つ。
-- **`with_headers` は渡されたリストそのもの**（リスト順）を返し、
+- **`set_header` はフィールド名ごとに書く。** 大小文字を無視してその名前の
+  最初のエントリの**値をその場で上書き**し（名前の綴りは最初に格納されたものを
+  保つ・位置も動かない）、無ければ末尾に追加する。ゆえに
+  `header(set_header(r, k, v), k') == some(v)` は `k` と `k'` が ASCII 大小文字
+  違いなら常に成り立つ。
+- **`with_headers` は渡されたリストそのもの**（リスト順）を返す。同じ名前を
+  2度渡せば（大小文字を問わず）エントリは2つで、2つの `Set-Cookie` は2つの
+  cookie である（2026-12-22 の所有者の決定で改訂。それまでは名前ごとに畳み、
+  最初の綴りと最後の値を残していた）。`with_headers` は
   `Content-Type` を勝手に**播かない**。既定の Content-Type は、名前を与える
   手段が他にない `response`（`text/plain`）と `json`
   （`application/json`）だけが持つ。`redirect` は `Location` のみを持つ。
