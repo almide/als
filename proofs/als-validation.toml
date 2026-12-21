@@ -725,9 +725,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R8"
-hash = "sha256:0a329dc324cb"
-reviewed = "2026-10-26"
-by = "O6lvl4 (via the Claude session, 2026-10-26, stdlib redesign wave 4 mirror (almide#4234): the status pair is http.set_status / http.status, the readers are header / method / path / body, with_headers and new_request take a header list; prose otherwise unchanged and checked against spec/stdlib/http_router_test.almd and spec/stdlib/http_response_test.almd as almide carries them)"
+hash = "sha256:b2abe674643e"
+reviewed = "2026-12-22"
+by = "an automated agent (O6lvl4 has not read this amendment yet), re-review for the owner's ruling of 2026-12-22 on C-275 (almide/almide#5604): `with_headers` keeps every entry of its list and `set_header` still writes one entry per name; the two bullets checked against almide/almide's runtime/rs/src/http.rs and stdlib/http_response.almd on that branch and against spec/wasm_cross/http_response_headers.almd"
 independent = "no"
 verdict = "accurate"
 
