@@ -701,9 +701,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R5"
-hash = "sha256:5330ebc89b10"
-reviewed = "2026-12-15"
-by = "an automated agent (O6lvl4 has not read this amendment yet), re-review for the http client framing (almide/almide#5410): one body-length rule for both clients by RFC 9112 §6.3 as Go net/http applies it (HEAD, 1xx, 204, 304 bodiless; Transfer-Encoding exactly chunked; Content-Length digits only and agreeing; a framed body ends when whole), and Content-Length: 0 on an empty POST, PUT or PATCH; checked against the Go net/http transfer.go source and the rt-core tests the paragraph names; the rest of the section unchanged"
+hash = "sha256:ecbe2de8b006"
+reviewed = "2026-12-22"
+by = "an automated agent (O6lvl4 has not read this amendment yet), re-review for the owner's ruling of 2026-12-22 on ServeLimits and C-367, C-389 and C-475 (almide/almide#5605): ServeLimits gains body_timeout_ms (408), handler_reads_body with http.receive, and stop_timeout_ms bounding the drain when shorter than request_timeout_ms; the serve-limits table, the clamping and drain bullets, the keep-alive close list and the stop paragraph checked against almide/almide's docs/stdlib/http.md, stdlib/http.almd and crates/almide-rt-core/src/http_server_core.rs on that branch; the rest of the section unchanged; then stop_timeout_ms's default 10000 (chosen in almide/almide#5605, not part of the ruling): the C-367 and C-475 texts and the ALS-R5 limits table"
 independent = "no"
 verdict = "accurate"
 
