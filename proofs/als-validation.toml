@@ -301,9 +301,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-DT2"
-hash = "sha256:fd4c0369a038"
-reviewed = "2026-10-19"
-by = "O6lvl4 (via the Claude session; the single-call-argument paragraph (ADR-0028 E, decided 2026-10-18) checked against C-204 and spec/wasm_cross/fuel_single_call_args.almd run on native, wasm and als-ref, byte-identical; the rest of the section is unchanged from the 2026-08-27 review)"
+hash = "sha256:18b2c57110b9"
+reviewed = "2026-12-27"
+by = "O6lvl4 (via the Claude session; rule 5, a cut leaves the region at once, checked against C-320 and spec/wasm_cross/fan_cut_leaves_at_once.almd run on native, wasm and als-ref, byte-identical; the rest of the section is unchanged from the 2026-10-19 review)"
 independent = "no"
 verdict = "accurate"
 
