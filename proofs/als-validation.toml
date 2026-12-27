@@ -325,9 +325,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-DT5"
-hash = "sha256:4dbd991a1b9d"
-reviewed = "2026-08-27"
-by = "O6lvl4 (via the Claude session; four-agent adversarial review 2026-08-27 — prose cross-checked against contract statements, named fixtures and 100+ live probes on almide 0.59.1; 36 sections amended to measurement before stamping)"
+hash = "sha256:60a18eedb31c"
+reviewed = "2026-12-28"
+by = "O6lvl4 (via the Claude session; I/O in the body of fan.timeout (almide/almide#3788, design approved by the owner 2026-12-27): checked against C-208 as amended, spec/wasm_cross/fan_timeout_waits.almd on als-ref, and the almide branch that implements it: native on both routes, almide run --target wasm and the interpreter, with requests, sockets, child processes and stdin in tests/fan_timeout_io_test.rs)"
 independent = "no"
 verdict = "accurate"
 
