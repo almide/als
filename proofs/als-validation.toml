@@ -685,9 +685,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R3"
-hash = "sha256:40a923243949"
-reviewed = "2026-11-18"
-by = "O6lvl4 (via the Claude session, 2026-11-18, almide#4618 owner ruling (unix.shm_write and unix.shm_resize are @ordered; socket traffic between arms stays unordered): the scope paragraph moves the shared-memory file inside the ordered surface and names sockets as the unordered remainder; checked against the amended C-004 and C-386 statements and fan_ordered_shm_arms.almd, whose lines were measured native == embedded wasm on almide bugs-final, and refuted by the pre-ruling binary, which ran the arms on threads)"
+hash = "sha256:3666f6c8c06d"
+reviewed = "2026-12-28"
+by = "O6lvl4 (via the Claude session; the paragraph on a body's own bang, checked against C-500, C-199 and spec/wasm_cross/fan_region_own_bang.almd run on als-ref and, with the fix of almide/almide#5699 applied, on native and wasm, byte-identical; the rest of the section is unchanged from the 2026-11-18 review)"
 independent = "no"
 verdict = "accurate"
 

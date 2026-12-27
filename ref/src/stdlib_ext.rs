@@ -680,6 +680,13 @@ pub fn call_ext(it: &mut Interp, name: &str, args: Vec<Value>) -> Option<Result<
 }
 
 fn dispatch(it: &mut Interp, name: &str, args: Vec<Value>) -> Result<Result<Value, Flow>, Flow> {
+    // ALS-DT5: past the deadline, an operation on the outside does not start
+    if ["fs.", "process.", "http.", "net.", "unix.", "io.read"]
+        .iter()
+        .any(|m| name.starts_with(m))
+    {
+        it.wait_boundary()?;
+    }
     // the inner Result is the actual outcome; the outer lets `?` flow argument errors
     Ok(match name {
         // ═══ value ═════════════════════════════════════════════════════
@@ -1949,7 +1956,7 @@ fn dispatch(it: &mut Interp, name: &str, args: Vec<Value>) -> Result<Result<Valu
             // reader, a writer) reads the same here as on the targets
             arity(name, &args, 1)?;
             let ms = want_int(name, &args[0])?;
-            std::thread::sleep(std::time::Duration::from_millis(ms.max(0) as u64));
+            it.sleep_in_region(ms.max(0) as u64)?;
             Ok(Value::Unit)
         }
         "env.cwd" => {

@@ -2141,7 +2141,7 @@ impl P {
                 }
             }
             if self.at_sym("{") {
-                let arms = if head == "bounded" {
+                let arms = if head == "bounded" || head == "timeout" {
                     vec![self.block()?]
                 } else {
                     self.fan_arms()?
