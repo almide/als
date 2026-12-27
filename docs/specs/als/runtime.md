@@ -89,7 +89,7 @@ Err で終わらせ、`fan` を囲む関数からは抜けない。`fan.timeout`
 その Err を値として返し、`fan.min` の arm は候補から外れ、`fan.settle` の arm は
 その slot に Err を置く。Err の型は `String` で、それ以外の型のエラーは補間
 テキスト（ALS-M11）、`none` は `none` になる。
-Fixture: `spec/wasm_cross/fan_region_own_bang.almd`。
+Fixtures: `spec/wasm_cross/fan_region_own_bang.almd`、`fan_settle_own_bang.almd`。
 
 `fan.race` と `fan.timeout` は 0.42.0 / 0.29.0 でいったん削除された後、
 **決定的意味論を得て 0.47.0 で復活した**: race は (spend, index) 辞書式

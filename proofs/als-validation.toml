@@ -685,9 +685,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R3"
-hash = "sha256:3666f6c8c06d"
+hash = "sha256:b853d751dd72"
 reviewed = "2026-12-28"
-by = "O6lvl4 (via the Claude session; the paragraph on a body's own bang, checked against C-500, C-199 and spec/wasm_cross/fan_region_own_bang.almd run on als-ref and, with the fix of almide/almide#5699 applied, on native and wasm, byte-identical; the rest of the section is unchanged from the 2026-11-18 review)"
+by = "O6lvl4 (via the Claude session; the paragraph on a body's own bang, checked against C-500, C-199 and spec/wasm_cross/fan_region_own_bang.almd and fan_settle_own_bang.almd run on als-ref and, with the fix of almide/almide#5699 applied, on native and wasm, byte-identical; the rest of the section is unchanged from the 2026-11-18 review)"
 independent = "no"
 verdict = "accurate"
 
