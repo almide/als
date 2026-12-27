@@ -3406,190 +3406,190 @@ class = "requirements-first"
 [[contract]]
 id = "C-459"
 since = "0.70.0"
-entry = "2026-11-20T19:43:39+09:00"
-entry_commit = "9fc7b648"
+entry = "2026-11-20T22:30:07+09:00"
+entry_commit = "a0cfaa5d"
 class = "requirements-first"
 
 [[contract]]
 id = "C-460"
 since = "0.70.0"
-entry = "2026-11-23T01:44:34+09:00"
-entry_commit = "6fd83baa"
+entry = "2026-11-23T09:25:00+09:00"
+entry_commit = "913f1ab8"
 class = "requirements-first"
 
 [[contract]]
 id = "C-461"
 since = "0.70.0"
-entry = "2026-11-24T16:08:42+09:00"
-entry_commit = "d3017d10"
+entry = "2026-11-24T17:02:42+09:00"
+entry_commit = "6dee561a"
 class = "requirements-first"
 
 [[contract]]
 id = "C-462"
 since = "0.70.0"
-entry = "2026-11-24T17:13:22+09:00"
-entry_commit = "ded29772"
+entry = "2026-11-24T17:23:16+09:00"
+entry_commit = "40b520ff"
 class = "requirements-first"
 
 [[contract]]
 id = "C-463"
 since = "0.70.0"
-entry = "2026-11-24T17:29:35+09:00"
-entry_commit = "d82e64db"
+entry = "2026-11-24T18:22:21+09:00"
+entry_commit = "d1324ac6"
 class = "requirements-first"
 
 [[contract]]
 id = "C-464"
 since = "0.70.0"
-entry = "2026-11-24T19:32:50+09:00"
-entry_commit = "a3a4a167"
+entry = "2026-11-24T20:08:12+09:00"
+entry_commit = "5fd58c47"
 class = "requirements-first"
 
 [[contract]]
 id = "C-465"
 since = "0.70.0"
-entry = "2026-11-24T20:31:26+09:00"
-entry_commit = "6295134a"
+entry = "2026-11-24T21:10:16+09:00"
+entry_commit = "9140d348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-466"
 since = "0.70.0"
-entry = "2026-11-24T21:27:53+09:00"
-entry_commit = "9140d348"
+entry = "2026-11-24T21:46:47+09:00"
+entry_commit = "be058130"
 class = "requirements-first"
 
 [[contract]]
 id = "C-467"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-468"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-469"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-470"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-471"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-472"
 since = "0.71.0"
-entry = "2026-12-02T19:45:49+09:00"
-entry_commit = "adb8c228"
+entry = "2026-12-02T20:07:03+09:00"
+entry_commit = "6d5ba724"
 class = "requirements-first"
 
 [[contract]]
 id = "C-473"
 since = "0.71.0"
-entry = "2026-12-02T20:42:12+09:00"
-entry_commit = "6d5ba724"
+entry = "2026-12-02T20:53:37+09:00"
+entry_commit = "6a1bdfc5"
 class = "requirements-first"
 
 [[contract]]
 id = "C-474"
 since = "0.71.0"
-entry = "2026-12-02T21:10:00+09:00"
-entry_commit = "6a1bdfc5"
+entry = "2026-12-02T21:16:01+09:00"
+entry_commit = "31e743f1"
 class = "requirements-first"
 
 [[contract]]
 id = "C-475"
 since = "0.71.0"
-entry = "2026-12-02T21:10:00+09:00"
-entry_commit = "6a1bdfc5"
+entry = "2026-12-02T21:16:01+09:00"
+entry_commit = "31e743f1"
 class = "requirements-first"
 
 [[contract]]
 id = "C-476"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-477"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-478"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-479"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-480"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-481"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-482"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-483"
 since = "0.71.0"
-entry = "2026-12-07T12:40:07+09:00"
-entry_commit = "6cd97dee"
+entry = "2026-12-07T12:58:14+09:00"
+entry_commit = "86fe5348"
 class = "requirements-first"
 
 [[contract]]
 id = "C-484"
 since = "0.71.0"
-entry = "2026-12-07T14:30:40+09:00"
-entry_commit = "74e55d7f"
+entry = "2026-12-07T15:23:57+09:00"
+entry_commit = "f77a8672"
 class = "requirements-first"
 
 [[contract]]
 id = "C-485"
 since = "0.71.0"
-entry = "2026-12-07T14:30:40+09:00"
-entry_commit = "74e55d7f"
+entry = "2026-12-07T15:23:57+09:00"
+entry_commit = "f77a8672"
 class = "requirements-first"
 
 [[contract]]
@@ -3627,66 +3627,72 @@ entry = "2026-12-10T08:08:26+09:00"
 entry_commit = "14b48a66"
 class = "requirements-first"
 
-
 [[contract]]
 id = "C-491"
 since = "0.72.0"
-entry = "2026-12-10T10:08:41+09:00"
-entry_commit = "a83ad9bd"
+entry = "2026-12-10T10:20:33+09:00"
+entry_commit = "05877b0e"
 class = "requirements-first"
 
 [[contract]]
 id = "C-492"
 since = "0.72.0"
-entry = "2026-12-10T10:40:58+09:00"
-entry_commit = "4417acb7"
+entry = "2026-12-10T10:44:19+09:00"
+entry_commit = "29406cc9"
 class = "requirements-first"
 
 [[contract]]
 id = "C-493"
 since = "0.72.0"
-entry = "2026-12-10T21:35:41+09:00"
-entry_commit = "d3dc7f73"
+entry = "2026-12-10T21:59:41+09:00"
+entry_commit = "dd8337b0"
 class = "requirements-first"
 
 [[contract]]
 id = "C-494"
 since = "0.72.0"
-entry = "2026-12-10T21:35:41+09:00"
-entry_commit = "d3dc7f73"
+entry = "2026-12-10T21:59:41+09:00"
+entry_commit = "dd8337b0"
 class = "requirements-first"
 
 [[contract]]
 id = "C-495"
 since = "0.72.0"
-entry = "2026-12-10T22:07:11+09:00"
-entry_commit = "c2c1c7b5"
+entry = "2026-12-10T22:17:17+09:00"
+entry_commit = "f4a89752"
 class = "requirements-first"
 
 [[contract]]
 id = "C-496"
 since = "0.72.0"
-entry = "2026-12-10T22:07:11+09:00"
-entry_commit = "c2c1c7b5"
+entry = "2026-12-10T22:17:17+09:00"
+entry_commit = "f4a89752"
 class = "requirements-first"
 
 [[contract]]
 id = "C-497"
 since = "0.72.0"
-entry = "2026-12-11T15:43:25+09:00"
-entry_commit = "abcbd249"
+entry = "2026-12-11T17:23:55+09:00"
+entry_commit = "8c4c4c10"
 class = "requirements-first"
 
 [[contract]]
 id = "C-498"
 since = "0.72.0"
-entry = "2026-12-11T15:43:25+09:00"
-entry_commit = "abcbd249"
+entry = "2026-12-11T17:23:55+09:00"
+entry_commit = "8c4c4c10"
 class = "requirements-first"
 
 [[contract]]
 id = "C-499"
 since = "0.72.0"
-entry = "2026-12-11T19:34:37+09:00"
-entry_commit = "3c6f51d2"
+entry = "2026-12-11T19:59:58+09:00"
+entry_commit = "7e5def5d"
+class = "requirements-first"
+
+[[contract]]
+id = "C-500"
+since = "0.72.0"
+entry = "2026-12-28T02:46:47+09:00"
+entry_commit = "8b8d6d87"
 class = "requirements-first"
