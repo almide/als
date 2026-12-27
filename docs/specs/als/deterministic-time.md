@@ -37,7 +37,12 @@ body の他の部分と同じく課金される（ADR-0028 E）: ループ無し
 （entry charge ごと 0 unit、C-294）、(b) ループ head 判定 — 1 評価につき
 1 unit（`while` は最終の偽判定も数える: n 周 = n+1 unit）、(c) バルク文字列
 連結 — `1 + 結果バイト長/16` unit（結果キー、C-204 の T3-5）。bind 文・
-直線式・分岐は 0。判定は **check-then-charge**: site ごとに
+直線式・分岐は 0。charge site はプログラムが書いた関数の中だけにある:
+標準ライブラリの呼び出しは、入口も、本体や補助関数のループも、
+`list.fold` のような combinator が展開されたループも 0 unit である。
+その引数に直接書いたコールバックは呼び出し側のループ本体として扱い、
+呼び出しごとの charge は無い。コールバックの中に書いたループは数える。
+判定は **check-then-charge**: site ごとに
 `spent + cost > budget` なら cut（最初の charge を踏む前に完了する式は
 0 予算でも成功する）。`heavy(1000)`（entry 1 + loop head 1001）= 1002 unit
 = 3006ns が校正例で、`spec/wasm_cross/fuel_bounded_boundary.almd` と
@@ -64,7 +69,8 @@ body の他の部分と同じく課金される（ADR-0028 E）: ループ無し
    `fan.timeout` の本体も同じ。
 
 Fixtures: `spec/wasm_cross/fuel_bounded_boundary.almd`, `fuel_block_body.almd`,
-`fuel_bare_result.almd`, `fuel_single_call_args.almd`; cut 簿記は `spec/wasm_cross/fuel_cut_in_arm_loop.almd`、規則 5 は `fan_cut_leaves_at_once.almd`
+`fuel_bare_result.almd`, `fuel_single_call_args.almd`,
+`fuel_library_loops_uncharged.almd`; cut 簿記は `spec/wasm_cross/fuel_cut_in_arm_loop.almd`、規則 5 は `fan_cut_leaves_at_once.almd`
 （0.58.0 は規則 1〜2 に両ターゲット同一に違反する — 直下ループの cut が stale Ok(0) になり、以後の全 region が汚染される。合意判定には映らない種で、
 参照レグが値を固定するまで agreement で運ぶ。almide/almide#1572）。
 

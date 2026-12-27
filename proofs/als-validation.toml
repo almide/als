@@ -301,9 +301,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-DT2"
-hash = "sha256:18b2c57110b9"
+hash = "sha256:11cac7937c7c"
 reviewed = "2026-12-27"
-by = "O6lvl4 (via the Claude session; rule 5, a cut leaves the region at once, checked against C-320 and spec/wasm_cross/fan_cut_leaves_at_once.almd run on native, wasm and als-ref, byte-identical; the rest of the section is unchanged from the 2026-10-19 review)"
+by = "O6lvl4 (via the Claude session; the charge table says that a standard library call charges nothing, checked against ref/src/eval.rs, which charges only program functions, loop heads and `+`, and spec/wasm_cross/fuel_library_loops_uncharged.almd run on native, wasm and the interpreter, byte-identical; als-ref runs it in the gate; the rest of the section is unchanged from the earlier 2026-12-27 review)"
 independent = "no"
 verdict = "accurate"
 
