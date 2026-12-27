@@ -28,7 +28,7 @@ fn shown(r: Result[Int, String]) -> String = match r {
 effect fn main() -> Unit = {
   println("answered: " + shown(fan.timeout(duration.s(60)) { answer(1) }))
   println("failed: " + shown(fan.timeout(duration.s(60)) { answer(2) }))
-  let brief = fan.timeout(duration.s(60)) {
+  let brief: Result[Int, String] = fan.timeout(duration.s(60)) {
     println("a short wait")
     env.sleep_ms(1)
     answer(1)! + 1
@@ -36,7 +36,7 @@ effect fn main() -> Unit = {
   println("waited: " + shown(brief))
   println("cut: " + shown(fan.timeout(duration.ms(500)) { slow("alone") ?? 5 }))
   println("outer cut: " + shown(fan.timeout(duration.ms(500)) { guarded("inner") }))
-  let inner = fan.timeout(duration.s(60)) {
+  let inner: Result[Int, String] = fan.timeout(duration.s(60)) {
     let v = fan.timeout(duration.ms(500)) { slow("short") } ?? 5
     v + 1
   }

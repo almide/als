@@ -25,7 +25,7 @@ effect fn main() -> Unit = {
   println("timeout none: " + shown(fan.timeout(duration.s(60)) { found(4)! + 1 }))
   println("bounded ok: " + shown(fan.bounded(compute.ms(5)) { pick(1)! + 1 }))
   println("bounded err: " + shown(fan.bounded(compute.ms(5)) { pick(2)! + 1 }))
-  let mid = fan.timeout(duration.s(60)) {
+  let mid: Result[Int, String] = fan.timeout(duration.s(60)) {
     let a = pick(1)!
     let b = pick(5)!
     println("never")

@@ -681,7 +681,10 @@ pub fn call_ext(it: &mut Interp, name: &str, args: Vec<Value>) -> Option<Result<
 
 fn dispatch(it: &mut Interp, name: &str, args: Vec<Value>) -> Result<Result<Value, Flow>, Flow> {
     // ALS-DT5: past the deadline, an operation on the outside does not start
-    if ["fs.", "process.", "http.", "net.", "unix.", "io.read"].iter().any(|m| name.starts_with(m)) {
+    if ["fs.", "process.", "http.", "net.", "unix.", "io.read"]
+        .iter()
+        .any(|m| name.starts_with(m))
+    {
         it.wait_boundary()?;
     }
     // the inner Result is the actual outcome; the outer lets `?` flow argument errors

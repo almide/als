@@ -657,9 +657,7 @@ impl Interp {
             return Ok(Value::Err(Rc::new(Value::str(cut_text))));
         }
         match r {
-            Err(Flow::Propagate(p)) => {
-                Ok(Value::Err(Rc::new(self.err_as_text(p.as_err())?)))
-            }
+            Err(Flow::Propagate(p)) => Ok(Value::Err(Rc::new(self.err_as_text(p.as_err())?))),
             Ok(Value::Err(e)) => Ok(Value::Err(Rc::new(self.err_as_text((*e).clone())?))),
             other => other,
         }
@@ -2703,7 +2701,7 @@ impl Interp {
                                     }
                                 }
                                 r if self.cut_here(&r) => continue, // exhausted arm
-                                Err(e) => return Err(e),    // an admitted trap escapes (C-205)
+                                Err(e) => return Err(e), // an admitted trap escapes (C-205)
                             }
                         }
                         Ok(match best {
