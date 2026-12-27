@@ -599,11 +599,75 @@ impl Interp {
             Some(p) => p.budget.saturating_sub(p.spent),
             None => u64::MAX,
         };
+        // DT5: an enclosing deadline still holds inside; the earlier one wins
+        let outer = self.meter.last().and_then(|p| p.deadline);
+        let deadline = match (deadline, outer) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
         self.meter.push(MeterFrame {
             budget: budget.min(cap),
             spent: 0,
             deadline,
         });
+    }
+
+    fn deadline_passed(&self) -> bool {
+        self.meter
+            .last()
+            .and_then(|f| f.deadline)
+            .is_some_and(|d| std::time::Instant::now() >= d)
+    }
+
+    /// DT5: an operation that waits is one check — past the deadline it does
+    /// not start
+    pub fn wait_boundary(&self) -> Result<(), Flow> {
+        if self.deadline_passed() {
+            return Err(Flow::Cut);
+        }
+        Ok(())
+    }
+
+    /// DT5: a sleep ends at the deadline, and the region with it
+    pub fn sleep_in_region(&self, ms: u64) -> Result<(), Flow> {
+        self.wait_boundary()?;
+        let full = std::time::Duration::from_millis(ms);
+        let left = self
+            .meter
+            .last()
+            .and_then(|f| f.deadline)
+            .map(|d| d.saturating_duration_since(std::time::Instant::now()));
+        match left {
+            Some(left) if left < full => {
+                std::thread::sleep(left);
+                Err(Flow::Cut)
+            }
+            _ => {
+                std::thread::sleep(full);
+                Ok(())
+            }
+        }
+    }
+
+    /// what a region that has been popped hands back: its own `!` ends the
+    /// region with that err (ALS-R3), and a cut whose deadline is an enclosing
+    /// region's leaves that one too (ALS-DT5)
+    fn region_outcome(&self, r: R, cut_text: &str) -> R {
+        if self.cut_here(&r) {
+            return Ok(Value::Err(Rc::new(Value::str(cut_text))));
+        }
+        match r {
+            Err(Flow::Propagate(p)) => {
+                Ok(Value::Err(Rc::new(self.err_as_text(p.as_err())?)))
+            }
+            Ok(Value::Err(e)) => Ok(Value::Err(Rc::new(self.err_as_text((*e).clone())?))),
+            other => other,
+        }
+    }
+
+    /// is `r` a cut that belongs to this region, so the program goes on after it
+    fn cut_here(&self, r: &R) -> bool {
+        matches!(r, Err(Flow::Cut)) && !self.deadline_passed()
     }
 
     /// pop the region frame and perform the exit bookkeeping (C-320: a cut
@@ -648,7 +712,7 @@ impl Interp {
             let r = self.call_value(&f, vec![x.clone()]);
             let spent = self.meter_pop();
             match r {
-                Ok(Value::Err(_)) => continue,
+                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => continue,
                 Ok(Value::Ok(v)) => {
                     if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
                         best = Some((spent, (*v).clone()));
@@ -659,7 +723,7 @@ impl Interp {
                         best = Some((spent, other));
                     }
                 }
-                Err(Flow::Cut) => continue,
+                r if self.cut_here(&r) => continue,
                 Err(e) => return Err(e),
             }
         }
@@ -2491,7 +2555,13 @@ impl Interp {
                         // ALS-R3: a TUPLE of per-arm Results, list order
                         let mut out = Vec::with_capacity(arms.len());
                         for a in arms {
-                            let v = self.eval(env, a)?;
+                            let v = match self.eval(env, a) {
+                                // an arm's own `!` ends that arm (ALS-DT4)
+                                Err(Flow::Propagate(p)) => {
+                                    Value::Err(Rc::new(self.err_as_text(p.as_err())?))
+                                }
+                                r => r?,
+                            };
                             out.push(match v {
                                 v @ (Value::Ok(_) | Value::Err(_)) => v,
                                 other => Value::Ok(Rc::new(other)),
@@ -2537,16 +2607,16 @@ impl Interp {
                         self.meter_push(budget, deadline);
                         let r = self.eval(env, &arms[0]);
                         self.meter_pop();
-                        match r {
+                        let cut_text = if bounded {
+                            "fan.bounded: budget exhausted"
+                        } else {
+                            "fan.timeout: deadline exceeded"
+                        };
+                        match self.region_outcome(r, cut_text) {
                             Ok(v) => Ok(match v {
                                 w @ (Value::Ok(_) | Value::Err(_)) => w,
                                 other => Value::Ok(Rc::new(other)),
                             }),
-                            Err(Flow::Cut) => Ok(Value::Err(Rc::new(Value::str(if bounded {
-                                "fan.bounded: budget exhausted"
-                            } else {
-                                "fan.timeout: deadline exceeded"
-                            })))),
                             Err(e) => Err(e),
                         }
                     }
@@ -2620,7 +2690,8 @@ impl Interp {
                             };
                             let spent = self.meter_pop();
                             match r {
-                                Ok(Value::Err(_)) => continue, // self-disqualifies (DT3)
+                                // self-disqualifies (DT3), by value or by its own `!`
+                                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => continue,
                                 Ok(Value::Ok(v)) => {
                                     if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
                                         best = Some((spent, (*v).clone()));
@@ -2631,7 +2702,7 @@ impl Interp {
                                         best = Some((spent, other));
                                     }
                                 }
-                                Err(Flow::Cut) => continue, // exhausted arm
+                                r if self.cut_here(&r) => continue, // exhausted arm
                                 Err(e) => return Err(e),    // an admitted trap escapes (C-205)
                             }
                         }

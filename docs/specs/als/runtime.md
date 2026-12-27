@@ -84,6 +84,13 @@ trap・`process.exit`、`println` / `eprintln` / `print` / `io.print` /
 `fan.settle`・`fan { }` のブロック arm)を順に inline 実行し、比較の基準となる
 逐次の双子を与える。
 
+**本体の `!`（C-500）**: `fan` の形の本体に直接書いた `!` は、その**本体だけ**を
+Err で終わらせ、`fan` を囲む関数からは抜けない。`fan.timeout` と `fan.bounded` は
+その Err を値として返し、`fan.min` の arm は候補から外れ、`fan.settle` の arm は
+その slot に Err を置く。Err の型は `String` で、それ以外の型のエラーは補間
+テキスト（ALS-M11）、`none` は `none` になる。
+Fixture: `spec/wasm_cross/fan_region_own_bang.almd`。
+
 `fan.race` と `fan.timeout` は 0.42.0 / 0.29.0 でいったん削除された後、
 **決定的意味論を得て 0.47.0 で復活した**: race は (spend, index) 辞書式
 最小の勝者則(ALS-DT3、C-205 — mapper 形 `fan.min(clock, xs, f)` を含む)、
@@ -94,7 +101,7 @@ dialect epoch 14 で `fan.race` は `fan.min(clock)` になり(時計引数は�
 「何で測った最小か」を言う。compute 時計のみ実装、duration 時計は almide/almide#3788)、
 `fan.any` は撤去された(順に試して最初の Ok は `a() ?? b()` の連鎖、リストなら
 `list.find_map(xs, (x) => f(x)?)`。ADR-0028)。旧名はどの形でも E027 で、置換先を示す。
-Contracts: C-004, C-005, C-006。
+Contracts: C-004, C-005, C-006, C-500。
 
 ## ALS-R4 非有限浮動小数の定数表示
 
