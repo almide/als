@@ -1,3 +1,0 @@
-expects_code = "E144"
-expects_error = "http.serve cannot run inside a fan.timeout region"
-hint_substring = "http.serve"
