@@ -3693,6 +3693,13 @@ class = "requirements-first"
 [[contract]]
 id = "C-500"
 since = "0.72.0"
-entry = "2026-12-28T02:46:47+09:00"
-entry_commit = "8b8d6d87"
+entry = "2026-12-28T03:00:27+09:00"
+entry_commit = "a3d61bc6"
+class = "requirements-first"
+
+[[contract]]
+id = "C-501"
+since = "0.72.0"
+entry = "2026-12-28T16:48:15+09:00"
+entry_commit = "dcfb6439"
 class = "requirements-first"
