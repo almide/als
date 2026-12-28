@@ -181,6 +181,12 @@ struct MeterFrame {
     deadline: Option<std::time::Instant>,
 }
 
+/// one arm of `fan.min`: a written block, or the mapper over one element
+enum MinArm {
+    Block(Expr),
+    Mapped(Value, Value),
+}
+
 const STD_MODULES: &[&str] = &[
     "string", "list", "map", "set", "int", "float", "value", "result", "option", "math",
     "datetime", "error", "bytes", "matrix", "prim", "int8", "int16", "int32", "uint8", "uint16",
@@ -680,19 +686,13 @@ impl Interp {
 
     /// the VALUE form of `fan.min(clock, xs, f)` (T7-1 mapper via the
     /// stdlib route): same winner rule as the block form — lexicographic
-    /// min (spend, index) among admitted, non-Err arms. The clock is
-    /// required (ADR-0028); only the compute clock is implemented (#3788)
+    /// min (spend, index) among admitted, non-Err arms, or the first to
+    /// succeed on the duration clock. The clock is required (ADR-0028)
     pub fn fan_race_values(&mut self, args: Vec<Value>) -> R {
-        let budget = match args.first() {
-            Some(Value::Time { wall: false, ns }) => (*ns / 3) as u64,
-            Some(Value::Time { wall: true, .. }) => {
-                return self.abstain(
-                    "semantics:fan-budget",
-                    "`fan.min` over the duration clock (#3788)",
-                )
-            }
-            _ => return self.abstain("syntax:fan.min", "`fan.min` without a clock argument"),
+        let Some(Value::Time { wall, ns }) = args.first() else {
+            return self.abstain("syntax:fan.min", "`fan.min` without a clock argument");
         };
+        let (wall, ns) = (*wall, *ns);
         let rest = &args[1..];
         let [Value::List(xs), Value::Fn(f)] = rest else {
             return self.abstain(
@@ -703,34 +703,99 @@ impl Interp {
                 ),
             );
         };
-        let (xs, f) = (xs.clone(), f.clone());
-        let mut best: Option<(u64, Value)> = None;
-        for x in xs.iter() {
-            self.meter_push(budget, None);
-            let r = self.call_value(&f, vec![x.clone()]);
-            let spent = self.meter_pop();
-            match r {
-                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => continue,
-                Ok(Value::Ok(v)) => {
-                    if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
-                        best = Some((spent, (*v).clone()));
-                    }
-                }
-                Ok(other) => {
-                    if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
-                        best = Some((spent, other));
-                    }
-                }
-                r if self.cut_here(&r) => continue,
-                Err(e) => return Err(e),
-            }
+        let arms: Vec<MinArm> = xs
+            .iter()
+            .map(|x| MinArm::Mapped(Value::Fn(f.clone()), x.clone()))
+            .collect();
+        self.fan_min(&self.globals.clone(), wall, ns, arms)
+    }
+
+    fn eval_min_arm(&mut self, env: &Rc<Env>, arm: &MinArm) -> R {
+        match arm {
+            MinArm::Block(a) => self.eval(env, a),
+            MinArm::Mapped(Value::Fn(c), x) => self.call_value(&c.clone(), vec![x.clone()]),
+            MinArm::Mapped(other, _) => Err(Flow::Fatal(format!(
+                "fan.min mapper is a {}",
+                other.type_name()
+            ))),
         }
-        Ok(match best {
-            Some((_, v)) => Value::Ok(Rc::new(v)),
+    }
+
+    fn fan_min(&mut self, env: &Rc<Env>, wall: bool, ns: i64, arms: Vec<MinArm>) -> R {
+        let won = if wall {
+            self.first_to_succeed(env, ns, arms)?
+        } else {
+            self.cheapest(env, (ns / 3) as u64, arms)?
+        };
+        Ok(match won {
+            Some(v) => Value::Ok(Rc::new(v)),
             None => Value::Err(Rc::new(Value::str(
                 "fan.min: no branch succeeded within budget",
             ))),
         })
+    }
+
+    /// ALS-DT3: winner = lexicographic min (spend, index) among arms that
+    /// stayed in budget and did not Err
+    fn cheapest(
+        &mut self,
+        env: &Rc<Env>,
+        budget: u64,
+        arms: Vec<MinArm>,
+    ) -> Result<Option<Value>, Flow> {
+        let mut best: Option<(u64, Value)> = None;
+        for arm in &arms {
+            self.meter_push(budget, None);
+            let r = self.eval_min_arm(env, arm);
+            let spent = self.meter_pop();
+            let v = match r {
+                // self-disqualifies (DT3), by value or by its own `!`
+                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => continue,
+                Ok(Value::Ok(v)) => (*v).clone(),
+                Ok(other) => other,
+                r if self.cut_here(&r) => continue, // exhausted arm
+                Err(e) => return Err(e),            // an admitted trap escapes (C-205)
+            };
+            if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
+                best = Some((spent, v));
+            }
+        }
+        Ok(best.map(|(_, v)| v))
+    }
+
+    /// ALS-DT6: one deadline from entry, the arms in source order (a schedule
+    /// the section admits), the first success wins; what a loser printed goes
+    fn first_to_succeed(
+        &mut self,
+        env: &Rc<Env>,
+        ns: i64,
+        arms: Vec<MinArm>,
+    ) -> Result<Option<Value>, Flow> {
+        let until = std::time::Instant::now() + std::time::Duration::from_nanos(ns.max(0) as u64);
+        for arm in &arms {
+            let (so, se) = (self.stdout.len(), self.stderr.len());
+            self.meter_push(u64::MAX, Some(until));
+            let r = match self.wait_boundary() {
+                Ok(()) => self.eval_min_arm(env, arm),
+                Err(cut) => Err(cut),
+            };
+            self.meter_pop();
+            let lost = match r {
+                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => None,
+                Ok(Value::Ok(v)) => return Ok(Some((*v).clone())),
+                Ok(other) => return Ok(Some(other)),
+                Err(Flow::Cut) => Some(self.cut_here(&r)),
+                Err(e) => return Err(e),
+            };
+            self.stdout.truncate(so);
+            self.stderr.truncate(se);
+            match lost {
+                None => {}
+                Some(true) => break,
+                Some(false) => return Err(Flow::Cut),
+            }
+        }
+        Ok(None)
     }
 
     /// ADR-0006: is a value in callback position fallible? Closures carry the
@@ -2619,97 +2684,39 @@ impl Interp {
                         }
                     }
                     Some(h) if h == "min" => {
-                        // ALS-DT3: winner = lexicographic min (spend, index)
-                        // among arms that stayed in budget and did not Err.
                         // The clock is REQUIRED (ADR-0028): its type says what
-                        // "least" is measured on; only the compute clock is
-                        // implemented (the duration clock is #3788)
+                        // "least" is measured on (ALS-DT3, ALS-DT6)
                         let mut vals = Vec::new();
                         for a in head_args {
                             vals.push(self.eval(env, a)?);
                         }
-                        let budget;
-                        let rest = &vals[1..];
-                        match vals.first() {
-                            Some(Value::Time { wall: false, ns }) => budget = (*ns / 3) as u64,
-                            Some(Value::Time { wall: true, .. }) => {
-                                return self.abstain(
-                                    "semantics:fan-budget",
-                                    "`fan.min` over the duration clock (#3788)",
-                                )
+                        let Some(Value::Time { wall, ns }) = vals.first() else {
+                            return self
+                                .abstain("syntax:fan.min", "`fan.min` without a clock argument");
+                        };
+                        let (wall, ns) = (*wall, *ns);
+                        let arm_list: Vec<MinArm> = match &vals[1..] {
+                            [] => arms.iter().map(|a| MinArm::Block(a.clone())).collect(),
+                            // the mapper form: fan.min(clock, xs, f)
+                            [Value::List(xs), f] => xs
+                                .iter()
+                                .map(|x| MinArm::Mapped(f.clone(), x.clone()))
+                                .collect(),
+                            [_, _] => {
+                                return self
+                                    .abstain("syntax:fan.min", "`fan.min` mapper over a non-list")
                             }
-                            _ => {
+                            rest => {
                                 return self.abstain(
                                     "syntax:fan.min",
-                                    "`fan.min` without a clock argument",
+                                    format!(
+                                        "`fan.min` with {} head arg(s) after the clock",
+                                        rest.len()
+                                    ),
                                 )
                             }
-                        }
-                        enum Arm {
-                            Block(Expr),
-                            Mapped(Value, Value),
-                        }
-                        let arm_list: Vec<Arm> = if rest.is_empty() {
-                            arms.iter().map(|a| Arm::Block(a.clone())).collect()
-                        } else if rest.len() == 2 {
-                            // the mapper form: fan.min(clock, xs, f)
-                            let Value::List(xs) = &rest[0] else {
-                                return self
-                                    .abstain("syntax:fan.min", "`fan.min` mapper over a non-list");
-                            };
-                            let f = rest[1].clone();
-                            xs.iter()
-                                .map(|x| Arm::Mapped(f.clone(), x.clone()))
-                                .collect()
-                        } else {
-                            return self.abstain(
-                                "syntax:fan.min",
-                                format!(
-                                    "`fan.min` with {} head arg(s) after the clock",
-                                    rest.len()
-                                ),
-                            );
                         };
-                        let mut best: Option<(u64, Value)> = None;
-                        for arm in arm_list {
-                            self.meter_push(budget, None);
-                            let r = match &arm {
-                                Arm::Block(a) => self.eval(env, a),
-                                Arm::Mapped(f, x) => match f {
-                                    Value::Fn(c) => {
-                                        let c = c.clone();
-                                        self.call_value(&c, vec![x.clone()])
-                                    }
-                                    other => Err(Flow::Fatal(format!(
-                                        "fan.min mapper is a {}",
-                                        other.type_name()
-                                    ))),
-                                },
-                            };
-                            let spent = self.meter_pop();
-                            match r {
-                                // self-disqualifies (DT3), by value or by its own `!`
-                                Ok(Value::Err(_)) | Err(Flow::Propagate(_)) => continue,
-                                Ok(Value::Ok(v)) => {
-                                    if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
-                                        best = Some((spent, (*v).clone()));
-                                    }
-                                }
-                                Ok(other) => {
-                                    if best.as_ref().map(|(s, _)| spent < *s).unwrap_or(true) {
-                                        best = Some((spent, other));
-                                    }
-                                }
-                                r if self.cut_here(&r) => continue, // exhausted arm
-                                Err(e) => return Err(e), // an admitted trap escapes (C-205)
-                            }
-                        }
-                        Ok(match best {
-                            Some((_, v)) => Value::Ok(Rc::new(v)),
-                            None => Value::Err(Rc::new(Value::str(
-                                "fan.min: no branch succeeded within budget",
-                            ))),
-                        })
+                        self.fan_min(env, wall, ns, arm_list)
                     }
                     Some(h) => self.abstain(
                         &format!("syntax:fan.{h}"),

@@ -1082,8 +1082,10 @@ let n = fan.min(compute.us(50), xs, (x) => ok(solve(x))) ?? fallback  // mapper 
 ```
 
 - The clock argument is required: its TYPE says what "least" is measured on.
-  `compute` is the deterministic clock below; `duration` (first to succeed in
-  real time, I/O arms) is decided and tracked in almide/almide#3788.
+  `compute` is the deterministic clock below; `duration` picks the first arm
+  to SUCCEED in real time. Its arms may do I/O and share one deadline, the
+  others are stopped and awaited, only the winner's output appears, and which
+  arm wins may differ between runs (ALS-DT6).
 - Every arm is metered on the deterministic clock; the winner is the arm with
   the LEXICOGRAPHICALLY least `(spend, index)` — the cheapest arm, ties
   resolved by source order. Arms whose spend exceeds the budget are
