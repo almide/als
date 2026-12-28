@@ -309,9 +309,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-DT3"
-hash = "sha256:abee2fa5d66a"
-reviewed = "2026-10-19"
-by = "O6lvl4 (via the Claude session; the fixture list gained spec/wasm_cross/fuel_single_call_args.almd, whose fan.min arms and mapper call are metered with their arguments (ADR-0028 E), run on native, wasm and als-ref, byte-identical; the selection rule text is unchanged from the 2026-10-18 review)"
+hash = "sha256:48a5a2096f94"
+reviewed = "2026-12-28"
+by = "O6lvl4 (via the Claude session; the section now says it is the compute clock's rule and names ALS-DT6 for the duration clock; the winner rule is unchanged and was checked against C-205)"
 independent = "no"
 verdict = "accurate"
 
@@ -328,6 +328,14 @@ id = "ALS-DT5"
 hash = "sha256:60a18eedb31c"
 reviewed = "2026-12-28"
 by = "O6lvl4 (via the Claude session; I/O in the body of fan.timeout (almide/almide#3788, design approved by the owner 2026-12-27): checked against C-208 as amended, spec/wasm_cross/fan_timeout_waits.almd on als-ref, and the almide branch that implements it: native on both routes, almide run --target wasm and the interpreter, with requests, sockets, child processes and stdin in tests/fan_timeout_io_test.rs)"
+independent = "no"
+verdict = "accurate"
+
+[[section]]
+id = "ALS-DT6"
+hash = "sha256:e1388485f59c"
+reviewed = "2026-12-28"
+by = "O6lvl4 (via the Claude session; fan.min on the duration clock (almide/almide#3788, design approved by the owner 2026-12-27): checked against C-501, ADR-0028 H and spec/wasm_cross/fan_min_waits.almd on als-ref and on the almide implementation, native and wasm)"
 independent = "no"
 verdict = "accurate"
 
@@ -685,9 +693,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R3"
-hash = "sha256:b853d751dd72"
+hash = "sha256:1f8098d33821"
 reviewed = "2026-12-28"
-by = "O6lvl4 (via the Claude session; the paragraph on a body's own bang, checked against C-500, C-199 and spec/wasm_cross/fan_region_own_bang.almd and fan_settle_own_bang.almd run on als-ref and, with the fix of almide/almide#5699 applied, on native and wasm, byte-identical; the rest of the section is unchanged from the 2026-11-18 review)"
+by = "O6lvl4 (via the Claude session; the sentence on the clocks of fan.min now names both, checked against ALS-DT6 and C-501)"
 independent = "no"
 verdict = "accurate"
 

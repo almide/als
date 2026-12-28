@@ -98,10 +98,11 @@ timeout は charge site 協調チェックの壁時計期限(ALS-DT5、C-208)。
 `fan.bounded(c) { … }` は決定的予算(ALS-DT2、C-204)であり、mapper 形は
 持たない。旧 tombstone 裁定(C-004/C-006)はこの復活で SUPERSEDED。
 dialect epoch 14 で `fan.race` は `fan.min(clock)` になり(時計引数は必須、その型が
-「何で測った最小か」を言う。compute 時計のみ実装、duration 時計は almide/almide#3788)、
+「何で測った最小か」を言う。compute 時計は最安の arm、duration 時計は最初に成功した arm —
+ALS-DT6、C-501)、
 `fan.any` は撤去された(順に試して最初の Ok は `a() ?? b()` の連鎖、リストなら
 `list.find_map(xs, (x) => f(x)?)`。ADR-0028)。旧名はどの形でも E027 で、置換先を示す。
-Contracts: C-004, C-005, C-006, C-500。
+Contracts: C-004, C-005, C-006, C-500, C-501。
 
 ## ALS-R4 非有限浮動小数の定数表示
 
