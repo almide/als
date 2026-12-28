@@ -333,9 +333,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-DT6"
-hash = "sha256:e1388485f59c"
+hash = "sha256:0003196558d4"
 reviewed = "2026-12-28"
-by = "O6lvl4 (via the Claude session; fan.min on the duration clock (almide/almide#3788, design approved by the owner 2026-12-27): checked against C-501, ADR-0028 H and spec/wasm_cross/fan_min_waits.almd on als-ref and on the almide implementation, native and wasm)"
+by = "O6lvl4 (via the Claude session; fan.min on the duration clock (almide/almide#3788, design approved by the owner 2026-12-27): checked against C-501, ADR-0028 H and spec/embedded_cross/fan_min_waits.almd on als-ref and on the almide implementation, native and wasm)"
 independent = "no"
 verdict = "accurate"
 
