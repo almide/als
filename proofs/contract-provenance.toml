@@ -3700,6 +3700,6 @@ class = "requirements-first"
 [[contract]]
 id = "C-501"
 since = "0.72.0"
-entry = "2026-12-28T16:48:15+09:00"
-entry_commit = "dcfb6439"
+entry = "2026-12-28T17:01:14+09:00"
+entry_commit = "520954eb"
 class = "requirements-first"
