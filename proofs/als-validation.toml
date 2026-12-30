@@ -693,9 +693,9 @@ verdict = "accurate"
 
 [[section]]
 id = "ALS-R3"
-hash = "sha256:1f8098d33821"
-reviewed = "2026-12-28"
-by = "O6lvl4 (via the Claude session; the sentence on the clocks of fan.min now names both, checked against ALS-DT6 and C-501)"
+hash = "sha256:e5433db676d6"
+reviewed = "2026-12-30"
+by = "O6lvl4 (via the Claude session; the paragraph on --gpu, checked against C-502 and spec/wasm_cross/gpu_fan_map.almd, byte-identical on als-ref, native, wasm and an Apple GPU built with --gpu from the branch of almide/almide#1331; the no-device line was read with WGPU_BACKEND naming a backend this machine lacks; the rest of the section is unchanged from the 2026-12-28 review)"
 independent = "no"
 verdict = "accurate"
 
