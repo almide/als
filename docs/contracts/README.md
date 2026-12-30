@@ -31,7 +31,7 @@ Measured per contract in [`proofs/contract-provenance.toml`](../../proofs/contra
 the `since` release was tagged). Of 501 contracts: **requirements-first 196** (two-repo regime, since 2026-08-20),
 contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 17.
 
-501 contracts
+502 contracts
 
 | ID | Contract | Since | Status | Strongest Evidence | # Fixtures |
 |----|----------|-------|--------|--------------------|-----------:|
@@ -536,4 +536,5 @@ contemporaneous 156, **retroactive 132** (shrink-only ceiling 132), unmeasured 1
 | C-499 | fs.append_text_private appends to a file made for its owner alone and never through a symbolic link at its name, on the native target only | 0.72.0 | active | fixture | 0 |
 | C-500 | a `!` in the body of a fan form ends that body, not the function around it | 0.72.0 | active | fixture | 2 |
 | C-501 | fan.min on the duration clock takes the first arm to succeed, and only its output appears | 0.72.0 | active | fixture | 0 |
+| C-502 | --gpu never changes what a fan.map answers | 0.72.0 | active | fixture | 1 |
 

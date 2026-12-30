@@ -84,6 +84,16 @@ trap・`process.exit`、`println` / `eprintln` / `print` / `io.print` /
 `fan.settle`・`fan { }` のブロック arm)を順に inline 実行し、比較の基準となる
 逐次の双子を与える。
 
+**GPU（C-502）**: `--gpu` を付けた native の `run` / `build` では、`fan.map` を
+GPU で計算してよい。stdout・終了コード・返り値は、付けないときとバイト単位で
+同じでなければならない。`Int` は 64 bit の 2 の補数で折り返し、結果はリスト順で
+ある。対象は `List[Int]` に `(x) => ok(expr)` を適用する形だけで、`expr` は要素、
+Int と Bool のリテラル、`let`、`if`、`+ - *`、符号反転、比較、論理演算、および
+同じモジュールの同様で再帰しない関数の呼び出しから成る。それ以外の `fan.map` は
+CPU で動き、位置と理由を警告で示す（エラーにはしない）。実行時に使える GPU が
+なければ、すべて CPU で動き、stderr に警告を 1 行だけ出す。速さと、どの GPU を
+使うかは約束しない（`spec/wasm_cross/gpu_fan_map.almd`、almide/almide#1331）。
+
 **本体の `!`（C-500）**: `fan` の形の本体に直接書いた `!` は、その**本体だけ**を
 Err で終わらせ、`fan` を囲む関数からは抜けない。`fan.timeout` と `fan.bounded` は
 その Err を値として返し、`fan.min` の arm は候補から外れ、`fan.settle` の arm は
@@ -102,7 +112,7 @@ dialect epoch 14 で `fan.race` は `fan.min(clock)` になり(時計引数は�
 ALS-DT6、C-501)、
 `fan.any` は撤去された(順に試して最初の Ok は `a() ?? b()` の連鎖、リストなら
 `list.find_map(xs, (x) => f(x)?)`。ADR-0028)。旧名はどの形でも E027 で、置換先を示す。
-Contracts: C-004, C-005, C-006, C-500, C-501。
+Contracts: C-004, C-005, C-006, C-500, C-501, C-502。
 
 ## ALS-R4 非有限浮動小数の定数表示
 
